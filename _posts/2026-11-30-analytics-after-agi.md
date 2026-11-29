@@ -105,7 +105,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 
 ### The Lead-Up
 
-- **What triggered Shift 1?** We were honestly in a dire state in Shift 0: business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-6">6</a></sup>
+- **What triggered Shift 1?** In Shift 0, business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-6">6</a></sup>
   - Agents ran queries at massive volume, generating an unprecedented number of dashboards and dbt pipelines (echoing Tristan Handy's prediction in _Five things I believe about the future of analytics_).<sup><a href="#note-7">7</a></sup>
 - However, analytical workflows still broke at scale, mostly from messy enterprise data rather than agent mistakes: asking far more questions simply exposed inconsistencies already hiding in the warehouse.
   - <span class="tag tag-example">Example</span> Naively giving agents past queries and answers did not work. Anthropic's agent answered 21% of analytics questions correctly on its own. Giving the agent raw access to thousands of prior queries changed accuracy by < 1%.<sup><a href="#note-8">8</a></sup>
