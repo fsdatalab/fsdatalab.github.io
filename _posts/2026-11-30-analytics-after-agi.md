@@ -13,7 +13,7 @@ image:
   width: 1200
   height: 630
   alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take over the analytics workflow one stage at a time, from running analysis to choosing the questions."
-description: "If agents do almost all engineering and knowledge work better than humans, what happens to data analytics? I attempt to map out a vision."
+description: "If agents do almost all engineering and knowledge work better than humans, what happens to data analytics? This article attempts to map out a vision."
 ---
 
 <nav class="post-toc" aria-label="Table of contents">
