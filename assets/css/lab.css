@@ -1310,3 +1310,100 @@ a:hover { opacity: 0.75; }
 .prose .question-sources { font-size: 0.875rem; color: var(--muted); }
 .question-breadcrumb { font-size: 0.875rem; color: var(--muted); margin-bottom: 0.5rem; }
 .prose .question-guide { font-size: 0.875rem; }
+
+/* ── outline posts (front matter: outline: true) ──── */
+.prose.outline-post ul,
+.prose.outline-post ol {
+  margin: 0 0 1.5rem;
+  padding-left: 1.125rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  list-style: disc;
+}
+.prose.outline-post li::marker { color: #667085; }
+.prose.outline-post li { margin: 0; }
+.prose.outline-post li > p { margin: 0; }
+.prose.outline-post > ul > li + li,
+.prose.outline-post > ol > li + li { margin-top: 0.5rem; }
+.prose.outline-post ol { list-style: decimal; }
+.prose.outline-post li::marker { font-weight: 600; }
+.prose.outline-post ul > li::marker { font-weight: 400; }
+/* nested levels: bullets, one consistent indent per level */
+.prose.outline-post li > ol { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+.prose.outline-post li > ol > li + li { margin-top: 0.5rem; }
+.prose.outline-post li > ul,
+.prose.outline-post ul ul {
+  list-style: circle;
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+.prose.outline-post li li li > ul { list-style: disc; }
+.prose.outline-post li > ul > li + li { margin-top: 0.5rem; }
+.prose.outline-post ul ul > li + li { margin-top: 0.5rem; }
+
+/* labels such as Example and Solution idea */
+.prose .tag {
+  display: inline-block;
+  margin-right: 0.375rem;
+  padding: 0 0.375rem;
+  border-radius: 4px;
+  font-family: var(--body);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: 0.0625rem;
+  white-space: nowrap;
+}
+.prose .tag-example { background: #eef4ff; color: #3538cd; }
+.prose .tag-idea { background: #e7f3e2; color: #2f6630; }
+
+/* collapsible examples */
+.prose.outline-post details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.prose.outline-post details > summary::-webkit-details-marker { display: none; }
+.prose.outline-post details > summary::after {
+  content: "Show";
+  margin-left: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--red);
+}
+.prose.outline-post details > summary[data-show]::after { content: attr(data-show) " \25BE"; }
+.prose.outline-post details[open] > summary::after { content: "Hide \25B4"; }
+.prose.outline-post details > ul,
+.prose.outline-post details > div,
+.prose.outline-post details > pre { margin-top: 0.5rem; }
+.prose.outline-post details pre { font-size: 0.75rem; }
+
+/* top-level outline items that open with a bold label read as sub-heads */
+.prose.outline-post li > strong:first-child { color: var(--heading); }
+
+
+/* contents with subheadings */
+.prose.outline-post .post-toc ol { list-style: none; margin: 0; padding-left: 0; line-height: 1.8; }
+.prose.outline-post .post-toc ol ol { margin: 0; padding-left: 1rem; }
+.prose.outline-post .post-toc li,
+.prose.outline-post .post-toc li + li { margin: 0; }
+.prose pre code { font-variant-ligatures: none; }
+
+/* labeled code cards (outline posts) */
+.prose .code-label {
+  margin: 0.75rem 0 0;
+  padding: 0.375rem 1.125rem;
+  background: #f2f4f7;
+  border: 1px solid #e2e2e2;
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.prose .code-label + .highlighter-rouge pre {
+  margin: 0 0 0.75rem;
+  border-radius: 0 0 5px 5px;
+}
+.prose.outline-post details > .code-label + .highlighter-rouge { margin-top: 0; }
