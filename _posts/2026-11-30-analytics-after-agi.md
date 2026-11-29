@@ -7,8 +7,12 @@ authors:
 permalink: /blog/analytics-after-agi/
 typora-root-url: ..
 outline: true
-unlisted: true
-sitemap: false
+sitemap: true
+image:
+  path: /assets/blog/analytics-after-agi/social-preview.png
+  width: 1200
+  height: 630
+  alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take over the analytics workflow one stage at a time, from running analysis to choosing the questions."
 description: "Assuming we have entered a \"post-AGI\" world (where agents do almost all engineering and knowledge work faster and better than humans), what will the future of data analytics look like? I attempt to map out a vision."
 ---
 
@@ -87,7 +91,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 ### Thesis: At Least Three "Left Shifts"
 
 <figure id="figure-1" style="width: min(52rem, calc(100vw - 3rem));">
-  <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. The workflow has four stages, from setting high-level objectives and taste, to choosing questions, to enumerating hypotheses and deciding, to running analysis and pipelines. In Shift 0, humans lead all steps. In Shift 1, agents do the analyst's work. In Shift 2, agents make the decisions. In Shift 3, agents choose the questions.">
+  <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. The workflow has four stages, from setting high-level objectives and taste, to choosing questions, to enumerating hypotheses and deciding, to running analysis and pipelines. Before AI, humans lead all steps. In Shift 1, agents do the analyst's work. In Shift 2, agents make the decisions. In Shift 3, agents choose the questions.">
 </figure>
 
 - Data analytics will evolve through at least _three "left shifts"_ along our existing workflow, moving humans progressively upstream from manual execution toward higher-level direction.
@@ -96,7 +100,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 - The central challenge ahead is enabling each left shift without _overworking humans_ or building a _slop factory_ (a pipeline generating huge volumes of plausible yet untrustworthy output).
   - Paradox: The promise of AI is that humans will work _less_ and have more personal time, because agents can do the work. In reality, today's most productive agent users work more than usual to supervise their agents.
 - <span class="tag tag-example">Example</span> Here's an illustrative Go-To-Market (GTM) example across all four stages. We will use this example for the remainder of the article.
-  - **Shift 0 (Pre-AI):** A marketing lead notices enterprise signups dipped in Q3. They want to understand why. They ask an analyst to build a funnel dashboard. They wait two days for this dashboard.
+  - **Before AI:** A marketing lead notices enterprise signups dipped in Q3. They want to understand why. They ask an analyst to build a funnel dashboard. They wait two days for this dashboard.
   - **Shift 1 (Agents Do the Analyst's Work):** The marketing lead asks an AI agent to build a dashboard. They get the dashboard back in 5 minutes. They slice and dice the data, immediately exposing conflicting “qualified lead” definitions, and update the semantic and context layers (see [Shift 1](#what-happened--solutions-that-frontier-players-built) to learn more).
   - **Shift 2 (Agents Make the Decisions):** The marketing team gives an agent team one clear target—“go recover the Q3 signups.” The agents hypothesize why signups dipped and run parallel campaigns to test each hypothesis. The agents learn which campaigns work over time. The marketing team reads a summary of what the agents tried and what worked, instead of approving each campaign.
   - **Shift 3 (Agents Choose the Questions):** By now, agents run and learn from campaigns on their own. Here, the marketing leader only sets growth goals and _taste_ (brand objectives and out-of-distribution human judgment). The agents choose which questions to pursue, such as which buyer objections are emerging, and propose new experiments themselves.
@@ -105,7 +109,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 
 ### The Lead-Up
 
-- **What triggered Shift 1?** In Shift 0, business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-6">6</a></sup>
+- **What triggered Shift 1?** Before AI, business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-6">6</a></sup>
   - Agents ran queries at massive volume, generating an unprecedented number of dashboards and dbt pipelines (echoing Tristan Handy's prediction in _Five things I believe about the future of analytics_).<sup><a href="#note-7">7</a></sup>
 - However, analytical workflows still broke at scale, mostly from messy enterprise data rather than agent mistakes: asking far more questions simply exposed inconsistencies already hiding in the warehouse.
   - <span class="tag tag-example">Example</span> Naively giving agents past queries and answers did not work. Anthropic's agent answered 21% of analytics questions correctly on its own. Giving the agent raw access to thousands of prior queries changed accuracy by < 1%.<sup><a href="#note-8">8</a></sup>
@@ -238,8 +242,8 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   3. **More efficient reasoning inside the agent:** Speeding up analytics is an AI problem as much as an infrastructure problem—agents burn massive amounts of slow, expensive reasoning tokens just scanning raw data for what matters.
      - **How can agents spot patterns cheaply before burning expensive reasoning tokens?**
        - <span class="tag tag-idea">Solution idea</span> We need to design "the agent's chart"—compact data representations letting an agent spot anomalies during a fast prefill pass (reading input with no reasoning tokens) before spending slow reasoning tokens.
-         - Visual charts played the exact same role for humans in Shift 0, making anomaly spotting fast before slow reasoning began.
-       - <span class="tag tag-idea">Solution idea</span> Another approach is to develop specialized agents (mirroring Shift 0 role specialization) instead of running a slow generalist reasoning loop on every step.
+         - Visual charts played the exact same role for humans before AI, making anomaly spotting fast before slow reasoning began.
+       - <span class="tag tag-idea">Solution idea</span> Another approach is to develop specialized agents (mirroring how human data teams specialize into roles) instead of running a slow generalist reasoning loop on every step.
          - Decision models, such as TypeSafe's [Jev](https://typesafe.ai), could be a new primitive here.
   4. **Runtimes for swarms:** Exploring hypotheses effectively requires running large agent swarms efficiently, i.e., without wasting GPU and CPU cycles.
      - **How can runtimes execute agent swarms efficiently?**

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 434" role="img" aria-labelledby="ls-t ls-d">
 <title id="ls-t">Three left shifts in data analytics</title>
-<desc id="ls-d">The analytics workflow has four stages: setting high-level objectives and taste, choosing questions, enumerating hypotheses and deciding, and running analysis and pipelines. In Shift 0, before AI, humans lead every stage. In Shift 1, agents do the analyst's work in the last stage. In Shift 2, agents make the decisions in the last two stages. In Shift 3, agents choose the questions in the last three stages, and humans keep only the high-level objectives and taste.</desc>
+<desc id="ls-d">The analytics workflow has four stages: setting high-level objectives and taste, choosing questions, enumerating hypotheses and deciding, and running analysis and pipelines. Before AI, humans lead every stage. In Shift 1, agents do the analyst's work in the last stage. In Shift 2, agents make the decisions in the last two stages. In Shift 3, agents choose the questions in the last three stages, and humans keep only the high-level objectives and taste.</desc>
 <defs>
 <style>
   .stage { fill: #f9fafb; stroke: #d0d5dd; stroke-width: 2; }
@@ -34,7 +34,7 @@
 <rect class="stage" x="750" y="4" width="180" height="64" rx="8"/>
 <text class="head" x="840.0" y="31" text-anchor="middle"><tspan class="num">4.</tspan> Run analysis</text>
 <text class="head" x="840.0" y="53" text-anchor="middle">&amp; pipelines</text>
-<text class="shift" x="2" y="128">Shift 0</text><text class="when" x="2" y="150">Pre-AI</text>
+<text class="shift" x="2" y="128">Before</text><text class="shift" x="2" y="150">AI</text>
 <rect class="human" x="180" y="104" width="750" height="56" rx="8"/>
 <text class="hlab" x="555.0" y="138" text-anchor="middle">All steps human-led</text>
 <text class="shift" x="2" y="198">Shift 1</text><text class="when" x="2" y="220">2026–2027</text>
