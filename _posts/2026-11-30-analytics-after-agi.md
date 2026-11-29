@@ -61,7 +61,7 @@ description: "If agents do almost all engineering and knowledge work better than
   - Everyone in data can feel an exciting, massive shift ahead, yet nobody has a clear map.
 - Assuming we have entered a **"post-AGI" world** (where agents do almost all engineering and knowledge work faster and better than humans), what will the future of data analytics look like? I attempt to map out a vision.
   - **Why am I writing this?** I want my motivations to be clear: this is not DevRel. I am not selling a product. As an incoming professor, I care about two things: training the next generation of data engineers and scientists, and helping our whole field build a bright future, beyond any one research project or tool.
-  - Many brilliant people worry about their future as AI progresses so quickly. I hope this article inspires them with concrete directions to work on.
+  - Many brilliant people worry about their future as AI progresses so quickly. I hope this article inspires them that there are indeed interesting and important directions to work on.
   - Every problem on the roadmap below either (1) emerges only once agents are capable enough to act autonomously, or (2) grows more urgent as agent adoption scales. **No problem disappears with stronger models.**
 
 ### How Analytics Works Today
