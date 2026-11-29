@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 434" role="img" aria-labelledby="ls-t ls-d">
+<title id="ls-t">Three left shifts in data analytics</title>
+<desc id="ls-d">The analytics workflow has four stages: setting high-level objectives and taste, choosing questions, enumerating hypotheses and deciding, and running analysis and pipelines. In Shift 0, before AI, humans lead every stage. In Shift 1, agents do the analyst's work in the last stage. In Shift 2, agents make the decisions in the last two stages. In Shift 3, agents choose the questions in the last three stages, and humans keep only the high-level objectives and taste.</desc>
+<defs>
+<style>
+  .stage { fill: #f9fafb; stroke: #d0d5dd; stroke-width: 2; }
+  .human { fill: #ffffff; stroke: #98a2b3; stroke-width: 2; }
+  .agent { fill: #dcebd3; stroke: #3b7d3b; stroke-width: 2; }
+  .guide { stroke: #eaecf0; stroke-width: 2; stroke-dasharray: 4 5; }
+  .head { fill: #101828; font: 600 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .num { fill: #667085; font: 600 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .shift { fill: #101828; font: 700 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .when { fill: #667085; font: 500 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .hlab { fill: #475467; font: 500 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .alab { fill: #2f6630; font: 700 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .note { fill: #3b7d3b; font: 600 16.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .arrow { stroke: #3b7d3b; stroke-width: 2.5; fill: none; }
+</style>
+<marker id="ls-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b7d3b"/></marker>
+</defs>
+<line class="guide" x1="365" y1="76" x2="365" y2="378"/>
+<line class="guide" x1="555" y1="76" x2="555" y2="378"/>
+<line class="guide" x1="745" y1="76" x2="745" y2="378"/>
+<text class="num" x="2" y="31">Workflow</text><text class="num" x="2" y="53">stage</text>
+<rect class="stage" x="180" y="4" width="180" height="64" rx="8"/>
+<text class="head" x="270.0" y="31" text-anchor="middle"><tspan class="num">1.</tspan> Set high-level</text>
+<text class="head" x="270.0" y="53" text-anchor="middle">objectives &amp; taste</text>
+<rect class="stage" x="370" y="4" width="180" height="64" rx="8"/>
+<text class="head" x="460.0" y="31" text-anchor="middle"><tspan class="num">2.</tspan> Choose</text>
+<text class="head" x="460.0" y="53" text-anchor="middle">questions</text>
+<rect class="stage" x="560" y="4" width="180" height="64" rx="8"/>
+<text class="head" x="650.0" y="31" text-anchor="middle"><tspan class="num">3.</tspan> Enumerate</text>
+<text class="head" x="650.0" y="53" text-anchor="middle">hypotheses &amp; decide</text>
+<rect class="stage" x="750" y="4" width="180" height="64" rx="8"/>
+<text class="head" x="840.0" y="31" text-anchor="middle"><tspan class="num">4.</tspan> Run analysis</text>
+<text class="head" x="840.0" y="53" text-anchor="middle">&amp; pipelines</text>
+<text class="shift" x="2" y="128">Shift 0</text><text class="when" x="2" y="150">Pre-AI</text>
+<rect class="human" x="180" y="104" width="750" height="56" rx="8"/>
+<text class="hlab" x="555.0" y="138" text-anchor="middle">All steps human-led</text>
+<text class="shift" x="2" y="198">Shift 1</text><text class="when" x="2" y="220">2026–2027</text>
+<rect class="human" x="180" y="174" width="560" height="56" rx="8"/>
+<text class="hlab" x="460.0" y="208" text-anchor="middle">Human</text>
+<rect class="agent" x="750" y="174" width="180" height="56" rx="8"/>
+<text class="alab" x="840.0" y="198" text-anchor="middle">Agents do the</text><text class="alab" x="840.0" y="219" text-anchor="middle">analyst's work</text>
+<text class="shift" x="2" y="268">Shift 2</text><text class="when" x="2" y="290">2027–2028</text>
+<rect class="human" x="180" y="244" width="370" height="56" rx="8"/>
+<text class="hlab" x="365.0" y="278" text-anchor="middle">Human</text>
+<rect class="agent" x="560" y="244" width="370" height="56" rx="8"/>
+<text class="alab" x="745.0" y="278" text-anchor="middle">Agents make the decisions</text>
+<text class="shift" x="2" y="338">Shift 3</text><text class="when" x="2" y="360">Horizon</text>
+<rect class="human" x="180" y="314" width="180" height="56" rx="8"/>
+<text class="hlab" x="270.0" y="348" text-anchor="middle">Human</text>
+<rect class="agent" x="370" y="314" width="560" height="56" rx="8"/>
+<text class="alab" x="650.0" y="348" text-anchor="middle">Agents choose the questions</text>
+<line class="arrow" x1="930" y1="410" x2="184" y2="410" marker-end="url(#ls-a)"/>
+<rect x="305.0" y="396" width="500" height="28" fill="#ffffff"/>
+<text class="note" x="555.0" y="416" text-anchor="middle">Each left shift moves agent autonomy one stage upstream</text>
+</svg>

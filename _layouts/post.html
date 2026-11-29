@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<article class="content-narrow prose">
+<article class="content-narrow prose{% if page.outline %} outline-post{% endif %}">
   <a href="{{ '/blog/' | relative_url }}" class="back-link">Back to blog</a>
   <div class="post-header">
     <h1>{{ page.title }}</h1>
