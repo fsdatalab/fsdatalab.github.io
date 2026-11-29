@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 434" role="img" aria-labelledby="ls-t ls-d">
 <title id="ls-t">Three left shifts in data analytics</title>
-<desc id="ls-d">The analytics workflow has four stages: setting high-level objectives and taste, choosing questions, enumerating hypotheses and deciding, and running analysis and pipelines. Before AI, humans lead every stage. In Shift 1, agents do the analyst's work in the last stage. In Shift 2, agents make the decisions in the last two stages. In Shift 3, agents choose the questions in the last three stages, and humans keep only the high-level objectives and taste.</desc>
+<desc id="ls-d">Analytics has four levels of responsibility: setting high-level objectives and taste, choosing questions, enumerating hypotheses and deciding, and running analysis and pipelines. Before AI, humans lead every level. In Shift 1, agents do the analyst's work at the most hands-on level. In Shift 2, agents make the decisions at the two most hands-on levels. In Shift 3, agents choose the questions at the three most hands-on levels, and humans keep only the high-level objectives and taste.</desc>
 <defs>
 <style>
   .stage { fill: #f9fafb; stroke: #d0d5dd; stroke-width: 2; }
@@ -21,7 +21,7 @@
 <line class="guide" x1="365" y1="76" x2="365" y2="378"/>
 <line class="guide" x1="555" y1="76" x2="555" y2="378"/>
 <line class="guide" x1="745" y1="76" x2="745" y2="378"/>
-<text class="num" x="2" y="31">Workflow</text><text class="num" x="2" y="53">stage</text>
+<text class="num" x="2" y="31">Level of</text><text class="num" x="2" y="53">responsibility</text>
 <rect class="stage" x="180" y="4" width="180" height="64" rx="8"/>
 <text class="head" x="270.0" y="31" text-anchor="middle"><tspan class="num">1.</tspan> Set high-level</text>
 <text class="head" x="270.0" y="53" text-anchor="middle">objectives &amp; taste</text>
@@ -36,7 +36,7 @@
 <text class="head" x="840.0" y="53" text-anchor="middle">&amp; pipelines</text>
 <text class="shift" x="2" y="128">Before</text><text class="shift" x="2" y="150">AI</text>
 <rect class="human" x="180" y="104" width="750" height="56" rx="8"/>
-<text class="hlab" x="555.0" y="138" text-anchor="middle">All steps human-led</text>
+<text class="hlab" x="555.0" y="138" text-anchor="middle">All levels human-led</text>
 <text class="shift" x="2" y="198">Shift 1</text><text class="when" x="2" y="220">2026–2027</text>
 <rect class="human" x="180" y="174" width="560" height="56" rx="8"/>
 <text class="hlab" x="460.0" y="208" text-anchor="middle">Human</text>
@@ -53,6 +53,6 @@
 <rect class="agent" x="370" y="314" width="560" height="56" rx="8"/>
 <text class="alab" x="650.0" y="348" text-anchor="middle">Agents choose the questions</text>
 <line class="arrow" x1="930" y1="410" x2="184" y2="410" marker-end="url(#ls-a)"/>
-<rect x="305.0" y="396" width="500" height="28" fill="#ffffff"/>
-<text class="note" x="555.0" y="416" text-anchor="middle">Each left shift moves agent autonomy one stage upstream</text>
+<rect x="345.0" y="396" width="420" height="28" fill="#ffffff"/>
+<text class="note" x="555.0" y="416" text-anchor="middle">Each left shift hands agents the next level up</text>
 </svg>

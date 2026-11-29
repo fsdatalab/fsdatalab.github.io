@@ -12,7 +12,7 @@ image:
   path: /assets/blog/analytics-after-agi/social-preview.png
   width: 1200
   height: 630
-  alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take over the analytics workflow one stage at a time, from running analysis to choosing the questions."
+  alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take on one more level of responsibility at a time, from running analysis to choosing the questions."
 description: "If agents do almost all engineering and knowledge work better than humans, what happens to data analytics? This article attempts to map out a vision."
 ---
 
@@ -91,15 +91,15 @@ description: "If agents do almost all engineering and knowledge work better than
 ### Thesis: At Least Three "Left Shifts"
 
 <figure id="figure-1" style="width: min(52rem, calc(100vw - 3rem));">
-  <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. The workflow has four stages, from setting high-level objectives and taste, to choosing questions, to enumerating hypotheses and deciding, to running analysis and pipelines. Before AI, humans lead all steps. In Shift 1, agents do the analyst's work. In Shift 2, agents make the decisions. In Shift 3, agents choose the questions.">
+  <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. Four levels of responsibility run from setting high-level objectives and taste, to choosing questions, to enumerating hypotheses and deciding, to running analysis and pipelines. Before AI, humans lead all levels. In Shift 1, agents do the analyst's work. In Shift 2, agents make the decisions. In Shift 3, agents choose the questions.">
 </figure>
 
-- Data analytics will evolve through at least _three "left shifts"_ along our existing workflow, moving humans progressively upstream from manual execution toward higher-level direction.
-  - High-level business objectives sit on the far left of the analytics workflow, while running pipelines and analysis sit on the far right; a **"left shift"** (moving responsibility earlier in a pipeline, as in software engineering) hands the rightmost stage to AI agents as human attention becomes the bottleneck.
+- Data analytics will evolve through at least _three "left shifts"_ up the levels of responsibility, moving humans progressively upstream from manual execution toward higher-level direction.
+  - High-level business objectives sit at the top level of responsibility, on the far left, while running pipelines and analysis sit at the most hands-on level, on the far right; a **"left shift"** (moving responsibility earlier in a pipeline, as in software engineering) hands the most hands-on remaining level to AI agents as human attention becomes the bottleneck.
   - Orgs cannot pause operations to redesign from scratch, so change happens incrementally—one step left at a time.
 - The central challenge ahead is enabling each left shift without _overworking humans_ or building a _slop factory_ (a pipeline generating huge volumes of plausible yet untrustworthy output).
   - Paradox: The promise of AI is that humans will work _less_ and have more personal time, because agents can do the work. In reality, today's most productive agent users work more than usual to supervise their agents.
-- <span class="tag tag-example">Example</span> Here's an illustrative Go-To-Market (GTM) example across all four stages. We will use this example for the remainder of the article.
+- <span class="tag tag-example">Example</span> Here's an illustrative Go-To-Market (GTM) example across all four levels. We will use this example for the remainder of the article.
   - **Before AI:** A marketing lead notices enterprise signups dipped in Q3. They want to understand why. They ask an analyst to build a funnel dashboard. They wait two days for this dashboard.
   - **Shift 1 (Agents Do the Analyst's Work):** The marketing lead asks an AI agent to build a dashboard. They get the dashboard back in 5 minutes. They slice and dice the data, immediately exposing conflicting “qualified lead” definitions, and update the semantic and context layers (see [Shift 1](#what-happened--solutions-that-frontier-players-built) to learn more).
   - **Shift 2 (Agents Make the Decisions):** The marketing team gives an agent team one clear target—“go recover the Q3 signups.” The agents hypothesize why signups dipped and run parallel campaigns to test each hypothesis. The agents learn which campaigns work over time. The marketing team reads a summary of what the agents tried and what worked, instead of approving each campaign.
