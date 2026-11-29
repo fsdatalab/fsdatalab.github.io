@@ -49,7 +49,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 </ol>
 </nav>
 
-# Where We Are
+## Where We Are
 
 - AI agents already beat most data engineers at writing SQL and building pipelines, and often even beat humans at reasoning about data.
   - There is a lot of anxiety right now about whether AI agents make data work obsolete.
@@ -60,7 +60,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - Many brilliant people worry about their future as AI progresses so quickly. I hope this article inspires them with concrete directions to work on.
   - Every problem on the roadmap below either (1) emerges only once agents are capable enough to act autonomously, or (2) grows more urgent as agent adoption scales. **No problem disappears with stronger models.**
 
-## How Analytics Works Today
+### How Analytics Works Today
 
 - What is data analytics? Analytics is the practice of using data to make good business decisions.
   - The goal of systems for analytics is: _to accelerate making good business decisions._
@@ -84,7 +84,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 - Future post-AGI analytics systems will—and should—still be designed around human limitations, just as analytics systems have always been.
   - Orgs should definitely _not_ design around today's AI limitations, especially as AI capabilities are improving far faster than past technologies.
 
-## Thesis: At Least Three "Left Shifts"
+### Thesis: At Least Three "Left Shifts"
 
 <figure id="figure-1" style="width: min(52rem, calc(100vw - 3rem));">
   <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. The workflow has four stages, from setting high-level objectives and taste, to choosing questions, to enumerating hypotheses and deciding, to running analysis and pipelines. In Shift 0, humans lead all steps. In Shift 1, agents do the analyst's work. In Shift 2, agents make the decisions. In Shift 3, agents choose the questions.">
@@ -101,9 +101,9 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - **Shift 2 (Agents Make the Decisions):** The marketing team gives an agent team one clear target—“go recover the Q3 signups.” The agents hypothesize why signups dipped and run parallel campaigns to test each hypothesis. The agents learn which campaigns work over time. The marketing team reads a summary of what the agents tried and what worked, instead of approving each campaign.
   - **Shift 3 (Agents Choose the Questions):** By now, agents run and learn from campaigns on their own. Here, the marketing leader only sets growth goals and _taste_ (brand objectives and out-of-distribution human judgment). The agents choose which questions to pursue, such as which buyer objections are emerging, and propose new experiments themselves.
 
-# Shift 1: Agents Do the Analyst's Work
+## Shift 1: Agents Do the Analyst's Work
 
-## The Lead-Up
+### The Lead-Up
 
 - **What triggered Shift 1?** We were honestly in a dire state in Shift 0: business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-6">6</a></sup>
   - Agents ran queries at massive volume, generating an unprecedented number of dashboards and dbt pipelines (echoing Tristan Handy's prediction in _Five things I believe about the future of analytics_).<sup><a href="#note-7">7</a></sup>
@@ -111,7 +111,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - <span class="tag tag-example">Example</span> Naively giving agents past queries and answers did not work. Anthropic's agent answered 21% of analytics questions correctly on its own. Giving the agent raw access to thousands of prior queries changed accuracy by < 1%.<sup><a href="#note-8">8</a></sup>
   - <span class="tag tag-example">Example</span> Apparently 97% of enterprises report some disruption to AI or analytics initiatives.<sup><a href="#note-9">9</a></sup> 41% of orgs already use agentic AI in production, yet only 15% feel fully prepared to support it (whatever that means).<sup><a href="#note-10">10</a></sup>
 
-## What Happened / Solutions that Frontier Players Built
+### What Happened / Solutions that Frontier Players Built
 
 1. <span class="tag tag-idea">Solution</span> **A context layer**
    - The concept of a "semantic layer" was popularized even prior to AI. A semantic layer (e.g., LookML, dbt MetricFlow) maps business metrics to exact SQL formulas and official joins.
@@ -180,16 +180,16 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - Still, turnkey products may not transfer cleanly to every org, because building context and evals firsthand may be what actually teaches orgs to use AI effectively.
   - We will learn a lot watching how such products evolve.
 
-# Shift 2: Agents Make the Decisions
+## Shift 2: Agents Make the Decisions
 
-## The Lead-Up & The Shift
+### The Lead-Up & The Shift
 
 - **What triggers Shift 2?** Thanks to their evals, orgs now trust their Shift 1 agents—producing dozens of accurate charts and analyses overnight—yet _human attention_ becomes the bottleneck again as people drown in dashboards and manually act on every insight.
   - Moreover, agents by this point are running most of an org's day-to-day workflows, so agent _traces_ (i.e., records of agent reasoning and queries, including human overrides) accumulate into some of the most valuable business data an org owns.
 - **The Shift:** Human teams hand agent teams higher-level questions, and the agents make the decisions. Agents enumerate hypotheses, run parallel experiments (such as A/B tests and GTM campaigns), observe live outcomes, and learn over time.
   - Moving from Shift 1 to Shift 2 breaks old assumptions—and opens new "greenfield" design frontiers, which the next sections cover one by one.
 
-### Trust and Communicating Work Users Can Trust
+#### Trust and Communicating Work Users Can Trust
 
 - **Why do Shift 1 trust mechanisms break?** Shift 1 evaluated fixed, closed-ended tasks ("did the agent compute Q3 signups right?"), whereas Shift 2 agent teams run open-ended analyses and make judgment calls that have no single right answer.
   - People still need genuine conviction in _why_ an agent team reached a conclusion before acting on it—even when every SQL query written by an agent is technically correct.
@@ -214,7 +214,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
      - **How should agents summarize massive amounts of analysis for humans?**
        - <span class="tag tag-idea">Solution idea</span> We need to study how humans skim and verify large volumes of AI-generated analysis (building on [Five Principles for Generating Readable AI Text in Bulk](https://fsdatalab.github.io/blog/agent-text-at-scale/)) and encode the findings into reporting guidelines for agents.
 
-### Ultra-High-Throughput Infrastructure
+#### Ultra-High-Throughput Infrastructure
 
 - **Why do Shift 2 swarms hit extreme inefficiencies?** Agent teams running massive volumes of parallel experiments over structured and unstructured data (including traces) burn enormous amounts of tokens and time under naive workflows—requiring _ultra-high-throughput data infrastructure_.
   - Critics raise a _Bitter Lesson_ objection (arguing smarter, faster models will make data infrastructure obsolete), yet curating context and optimizing execution will always cut latency and cost.
@@ -249,7 +249,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - **Building the new stack with AI agents:** Orgs will likely rely heavily on AI agents to build and optimize the infrastructure above, accelerating development far beyond the pace of past software eras.
   - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-27">27</a></sup>
 
-### Governance for Autonomous Agent Teams
+#### Governance for Autonomous Agent Teams
 
 - **What is new about governance in Shift 2?** In Shift 1, each agent worked for one person, so the agent could borrow that person's permissions. In Shift 2, one agent team works for many people at once. The agents also read unstructured files and take actions in the world.
   1. **Governing reads:** Two things change for read permissions in Shift 2:
@@ -266,9 +266,9 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
      - **How can orgs investigate mistakes after the fact?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop reliable audit logs built on agent traces to record every file an agent team read and every action the agents took.
 
-# Shift 3: Agents Choose the Questions
+## Shift 3: Agents Choose the Questions
 
-## The Lead-Up & The Shift
+### The Lead-Up & The Shift
 
 - **What triggers Shift 3?** Shift 2 agent teams run and learn from parallel experiments faster than humans can think up fresh hypotheses, so human attention becomes the bottleneck once again if people must pick every question up front.
 - **The Shift:** Humans move all the way left to setting high-level objectives and taste (such as brand guidelines), while agents continuously manage and monitor data to surface new questions and propose experiments themselves.
@@ -276,7 +276,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - Shift 3 opens up new frontier directions, from ML and data systems to how we design human work itself. The next sections cover them one by one.
   - The Shift 3 sections are intentionally less developed than the earlier ones, because Shift 3 is further away and harder to predict.
 
-### Co-Optimizing the Model, the Harness, and the Data System
+#### Co-Optimizing the Model, the Harness, and the Data System
 
 - **Why co-optimize?** We will probably improve each layer of the analytics stack separately in Shift 2. The three layers are the model, the harness, and the data system (warehouses and query engines).
   - When optimizing one layer in Shift 2, we will probably assume the other two layers stay static.
@@ -288,7 +288,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - The data system will use early knowledge of agent intent to plan and process data across entire sessions, and will adapt when the agent changes course mid-query.
 - **Training will be expensive:** Co-optimizing requires realistic RL (reinforcement learning) environments with the harness and data system in the loop, and building realistic enterprise RL tasks by hand reportedly costs thousands of dollars, and up to $1M, apiece.
 
-### A New "Intent Layer"
+#### A New "Intent Layer"
 
 - **What happens when agents choose the questions?** Humans kept high-level goals and team trade-offs in their heads through Shift 2. Unwritten intent breaks down once agents act fully autonomously across an org.
 - **Why specifying intent matters:** Differentiated ideas will come from humans, not agents (see more in "Cultivating Original Ideas" below).
@@ -315,7 +315,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
      - Humans refine intent after seeing concrete examples, yet the examples sit buried in production traces humans will probably not read.
      - Orgs will need ways to surface the examples most likely to make humans refine intent.
 
-### Cultivating Original Ideas
+#### Cultivating Original Ideas
 
 - **Why do original human ideas matter?** Competing orgs with agents will optimize the same funnels and converge on the same average strategy. Real business differentiation comes from expanding the space of questions and bets an org even thinks to pursue.
   - Pure execution skill matters less for us as individuals once agents can build almost anything.
@@ -325,7 +325,7 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
   - Radical new work cadences are not far-fetched—such as mini-sabbaticals or "six months on, six months off" rotations, where returning employees bring fresh perspectives and regroup with different teammates each cycle.
   - Freer movement of people across academia and different industries—not just inside one org—gives orgs a steady supply of outside context.
 
-# Conclusion: Now Is a Fantastic Time to Build
+## Conclusion: Now Is a Fantastic Time to Build
 
 - **More shifts will come:** Shift 3 will likely not be the last left shift, but thinking further ahead is too hard for now. Even for the three shifts above, the tactical questions of how to define them more concretely and build them are wide open.
 - **AI is resetting the field; not ending it:** Designing around human attention built a massive data analytics industry over the last few decades, and shifting human attention further left opens a far bigger chapter ahead.
@@ -333,11 +333,11 @@ description: "Assuming we have entered a \"post-AGI\" world (where agents do alm
 - **Now is a fantastic time to build:** Researchers and builders in industry and academia have a rare opportunity to rethink how data analytics works. We have a chance to make history, and the people who start now will shape data analytics for decades to come.
 
 
-# Acknowledgements
+## Acknowledgements
 
 Thank you to Bryan Bischof, Hamel Husain, and many other folks across academia and industry I've had the privilege of interacting with over the last year.
 
-# Notes
+## Notes
 
 <span id="note-1"><strong>1.</strong></span> Gartner, [Market Share Analysis: Database Management Systems, Worldwide, 2025](https://www.gartner.com/en/documents/7858381) (May 2026), as reported by [Virtualization Review](https://virtualizationreview.com/articles/2026/11/16/gartner-cloud-gains-share-but-on-prem-database-spending-keeps-growing.aspx): the database management systems market grew 17.9% to $140.2 billion in 2025.
 
