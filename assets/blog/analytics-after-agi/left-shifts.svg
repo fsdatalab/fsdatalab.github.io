@@ -34,7 +34,7 @@
 <rect class="stage" x="750" y="4" width="180" height="64" rx="8"/>
 <text class="head" x="840.0" y="31" text-anchor="middle"><tspan class="num">4.</tspan> Run analysis</text>
 <text class="head" x="840.0" y="53" text-anchor="middle">&amp; pipelines</text>
-<text class="shift" x="2" y="128">Before</text><text class="shift" x="2" y="150">AI</text>
+<text class="shift" x="2" y="139">Before AI</text>
 <rect class="human" x="180" y="104" width="750" height="56" rx="8"/>
 <text class="hlab" x="555.0" y="138" text-anchor="middle">All levels human-led</text>
 <text class="shift" x="2" y="198">Shift 1</text><text class="when" x="2" y="220">2026–2027</text>

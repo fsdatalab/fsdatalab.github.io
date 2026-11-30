@@ -14,6 +14,12 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+/* keep iOS Safari from enlarging text on its own, so text and figures stay in proportion */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--body);
   font-size: 1rem;
@@ -1407,3 +1413,15 @@ a:hover { opacity: 0.75; }
   border-radius: 0 0 5px 5px;
 }
 .prose.outline-post details > .code-label + .highlighter-rouge { margin-top: 0; }
+
+/* on phones, keep outline figures readable and let them scroll sideways */
+@media (max-width: 640px) {
+  .prose.outline-post figure {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prose.outline-post figure img {
+    width: 620px;
+    max-width: none;
+  }
+}
