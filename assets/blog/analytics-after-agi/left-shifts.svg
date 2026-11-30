@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 434" role="img" aria-labelledby="ls-t ls-d">
 <title id="ls-t">Three left shifts in data analytics</title>
-<desc id="ls-d">Analytics has four levels of responsibility: setting high-level objectives and taste, choosing questions, enumerating hypotheses and deciding, and running analysis and pipelines. Before AI, humans lead every level. In Shift 1, agents do the analyst's work at the most hands-on level. In Shift 2, agents make the decisions at the two most hands-on levels. In Shift 3, agents choose the questions at the three most hands-on levels, and humans keep only the high-level objectives and taste.</desc>
+<desc id="ls-d">Analytics has four levels of responsibility: setting high-level objectives and taste, directing the questions, enumerating hypotheses and deciding, and executing analysis and pipelines. Before AI, humans lead every level. In Shift 1, agents execute at the most hands-on level. In Shift 2, agents decide at the two most hands-on levels. In Shift 3, agents direct the questions at the three most hands-on levels, and humans keep only the high-level objectives and taste.</desc>
 <defs>
 <style>
   .stage { fill: #f9fafb; stroke: #d0d5dd; stroke-width: 2; }
@@ -26,13 +26,13 @@
 <text class="head" x="270.0" y="31" text-anchor="middle"><tspan class="num">1.</tspan> Set high-level</text>
 <text class="head" x="270.0" y="53" text-anchor="middle">objectives &amp; taste</text>
 <rect class="stage" x="370" y="4" width="180" height="64" rx="8"/>
-<text class="head" x="460.0" y="31" text-anchor="middle"><tspan class="num">2.</tspan> Choose</text>
+<text class="head" x="460.0" y="31" text-anchor="middle"><tspan class="num">2.</tspan> Direct the</text>
 <text class="head" x="460.0" y="53" text-anchor="middle">questions</text>
 <rect class="stage" x="560" y="4" width="180" height="64" rx="8"/>
 <text class="head" x="650.0" y="31" text-anchor="middle"><tspan class="num">3.</tspan> Enumerate</text>
 <text class="head" x="650.0" y="53" text-anchor="middle">hypotheses &amp; decide</text>
 <rect class="stage" x="750" y="4" width="180" height="64" rx="8"/>
-<text class="head" x="840.0" y="31" text-anchor="middle"><tspan class="num">4.</tspan> Run analysis</text>
+<text class="head" x="840.0" y="31" text-anchor="middle"><tspan class="num">4.</tspan> Execute analysis</text>
 <text class="head" x="840.0" y="53" text-anchor="middle">&amp; pipelines</text>
 <text class="shift" x="2" y="128">Before</text><text class="shift" x="2" y="150">AI</text>
 <rect class="human" x="180" y="104" width="750" height="56" rx="8"/>
@@ -41,17 +41,17 @@
 <rect class="human" x="180" y="174" width="560" height="56" rx="8"/>
 <text class="hlab" x="460.0" y="208" text-anchor="middle">Human</text>
 <rect class="agent" x="750" y="174" width="180" height="56" rx="8"/>
-<text class="alab" x="840.0" y="198" text-anchor="middle">Agents do the</text><text class="alab" x="840.0" y="219" text-anchor="middle">analyst's work</text>
+<text class="alab" x="840.0" y="208" text-anchor="middle">Agents execute</text>
 <text class="shift" x="2" y="268">Shift 2</text><text class="when" x="2" y="290">2027–2028</text>
 <rect class="human" x="180" y="244" width="370" height="56" rx="8"/>
 <text class="hlab" x="365.0" y="278" text-anchor="middle">Human</text>
 <rect class="agent" x="560" y="244" width="370" height="56" rx="8"/>
-<text class="alab" x="745.0" y="278" text-anchor="middle">Agents make the decisions</text>
+<text class="alab" x="745.0" y="278" text-anchor="middle">Agents decide</text>
 <text class="shift" x="2" y="338">Shift 3</text><text class="when" x="2" y="360">Horizon</text>
 <rect class="human" x="180" y="314" width="180" height="56" rx="8"/>
 <text class="hlab" x="270.0" y="348" text-anchor="middle">Human</text>
 <rect class="agent" x="370" y="314" width="560" height="56" rx="8"/>
-<text class="alab" x="650.0" y="348" text-anchor="middle">Agents choose the questions</text>
+<text class="alab" x="650.0" y="348" text-anchor="middle">Agents direct</text>
 <line class="arrow" x1="930" y1="410" x2="184" y2="410" marker-end="url(#ls-a)"/>
 <rect x="345.0" y="396" width="420" height="28" fill="#ffffff"/>
 <text class="note" x="555.0" y="416" text-anchor="middle">Each left shift hands agents the next level up</text>
