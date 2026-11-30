@@ -37,6 +37,7 @@ a:hover { opacity: 0.75; }
   align-items: center;
   justify-content: space-between;
   padding: 1rem 2rem;
+  column-gap: 1.5rem;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(10px);
