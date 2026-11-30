@@ -107,7 +107,7 @@ description: "If agents do almost all engineering and knowledge work better than
   - **Shift 3 (Agents Choose the Questions):** By now, agents run and learn from campaigns on their own. Here, the marketing leader only sets growth goals and _taste_ (brand objectives and out-of-distribution human judgment). The agents choose which questions to pursue, such as which buyer objections are emerging, and propose new experiments themselves.
 - In successful orgs, everyone will be able to "do analytics." Fewer decisions will be vibes-based; more decisions will be data-driven.
   - Agents will clearly raise the floor: anyone can get a reliable answer to a data question. Will agents raise the ceiling as well, and how?
-  - It is unclear whether, post-AGI, everyone will do analytics equally well, or whether orgs will still deem some humans "experts" at the dark art of data. Software faces the same question now that anyone can prompt an agent to build an app.
+  - It is unclear whether, post-AGI, everyone will do analytics equally well, or whether orgs will still deem some humans "experts" at the dark and mystical art of data analytics.<sup><a href="#note-6">6</a></sup>
   - I suspect a hierarchy of excellence will remain, because good decisions are relative: when every org has the same agents, the best decisions are the ones that beat what everyone else's agents find.
   - Shifts 1 and 2 mostly describe floor-raising work (e.g., context layers, evals, and governance make every answer more trustworthy). Shift 3 is more about raising the ceiling, through original human ideas.
 
@@ -115,11 +115,11 @@ description: "If agents do almost all engineering and knowledge work better than
 
 ### The Lead-Up
 
-- **What triggered Shift 1?** Before AI, business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-6">6</a></sup>
-  - Agents ran queries at massive volume, generating an unprecedented number of dashboards and dbt pipelines (echoing Tristan Handy's prediction in _Five things I believe about the future of analytics_).<sup><a href="#note-7">7</a></sup>
+- **What triggered Shift 1?** Before AI, business teams waited days for analysts to build custom pipelines and reports. Unsurprisingly, people just asked agents all their data questions, rather than asking a data analyst to build anything—and orgs immediately saw wins.<sup><a href="#note-7">7</a></sup>
+  - Agents ran queries at massive volume, generating an unprecedented number of dashboards and dbt pipelines (echoing Tristan Handy's prediction in _Five things I believe about the future of analytics_).<sup><a href="#note-8">8</a></sup>
 - However, analytical workflows still broke at scale, mostly from messy enterprise data rather than agent mistakes: asking far more questions simply exposed inconsistencies already hiding in the warehouse.
-  - <span class="tag tag-example">Example</span> Naively giving agents past queries and answers did not work. Anthropic's agent answered 21% of analytics questions correctly on its own. Giving the agent raw access to thousands of prior queries changed accuracy by < 1%.<sup><a href="#note-8">8</a></sup>
-  - <span class="tag tag-example">Example</span> Apparently 97% of enterprises report some disruption to AI or analytics initiatives.<sup><a href="#note-9">9</a></sup> 41% of orgs already use agentic AI in production, yet only 15% feel fully prepared to support it (whatever that means).<sup><a href="#note-10">10</a></sup>
+  - <span class="tag tag-example">Example</span> Naively giving agents past queries and answers did not work. Anthropic's agent answered 21% of analytics questions correctly on its own. Giving the agent raw access to thousands of prior queries changed accuracy by < 1%.<sup><a href="#note-9">9</a></sup>
+  - <span class="tag tag-example">Example</span> Apparently 97% of enterprises report some disruption to AI or analytics initiatives.<sup><a href="#note-10">10</a></sup> 41% of orgs already use agentic AI in production, yet only 15% feel fully prepared to support it (whatever that means).<sup><a href="#note-11">11</a></sup>
   - On the bright side, exposing inconsistencies pushed data teams to clean up their most important data sources and bring more rigor to data curation.
 
 ### What Happened / Solutions that Frontier Players Built
@@ -127,7 +127,7 @@ description: "If agents do almost all engineering and knowledge work better than
 1. <span class="tag tag-idea">Solution</span> **A context layer**
    - The concept of a "semantic layer" was popularized even prior to AI. A semantic layer (e.g., LookML, dbt MetricFlow) maps business metrics to exact SQL formulas and official joins.
    - A _context layer_ seems to be a semantic layer with additional informal knowledge that analysts learn on the job—e.g., deprecated tables, metric breaks, synonyms, and diagnostic "skills."
-     - <span class="tag tag-example">Example</span> MotherDuck stores its context layer, called Guides, in the warehouse itself, versioned and queryable like any other table.<sup><a href="#note-11">11</a></sup>
+     - <span class="tag tag-example">Example</span> MotherDuck stores its context layer, called Guides, in the warehouse itself, versioned and queryable like any other table.<sup><a href="#note-12">12</a></sup>
    - <details markdown="1">
      <summary markdown="span" data-show="Show example semantic and context layers"><span class="tag tag-example">Example</span> Suppose signups drop 18% in Q3. An agent with only a semantic layer computes the 18% drop accurately and blames lower ad spend. An agent with a context layer knows the signup definition changed on August 12 and runs the team's standard checks to rule out a measurement break before blaming ads.</summary>
 
@@ -160,35 +160,35 @@ description: "If agents do almost all engineering and knowledge work better than
      ```
 
      </details>
-   - One challenge, as Ian Macomber describes in his fantastic article _The Shape and Feel of the Post-AI Data Stack_, is that consensus is now the “scarce resource,” because agreeing on shared definitions takes human attention.<sup><a href="#note-12">12</a></sup> Teams must keep the human effort of building consensus small while keeping the context layer complete and consistent.
+   - One challenge, as Ian Macomber describes in his fantastic article _The Shape and Feel of the Post-AI Data Stack_, is that consensus is now the “scarce resource,” because agreeing on shared definitions takes human attention.<sup><a href="#note-13">13</a></sup> Teams must keep the human effort of building consensus small while keeping the context layer complete and consistent.
    - **How do agents interact with the context layer and the data?** Orgs built MCP (Model Context Protocol) tools for agents—and designed them specifically for querying and reasoning over data.
-     - <span class="tag tag-example">Example</span> Datadog's first MCP tools returned raw API responses, so one request for logs could fill an agent's context window. Datadog's new MCP tools let agents write SQL to select only the data they need, which made some runs about 40% cheaper.<sup><a href="#note-13">13</a></sup>
-     - <span class="tag tag-example">Example</span> MotherDuck's MCP server separates tools for reading (`query`) and writing (`query_rw`).<sup><a href="#note-14">14</a></sup>
+     - <span class="tag tag-example">Example</span> Datadog's first MCP tools returned raw API responses, so one request for logs could fill an agent's context window. Datadog's new MCP tools let agents write SQL to select only the data they need, which made some runs about 40% cheaper.<sup><a href="#note-14">14</a></sup>
+     - <span class="tag tag-example">Example</span> MotherDuck's MCP server separates tools for reading (`query`) and writing (`query_rw`).<sup><a href="#note-15">15</a></sup>
 2. <span class="tag tag-idea">Solution</span> **Automatically maintaining context with agents:** Orgs found it hard to keep context files up to date by hand as schemas and definitions changed, so frontier data teams use background curator agents to do it.
-   - <span class="tag tag-example">Example</span> Anthropic's accuracy fell from 95% to 65% in one month without any maintenance of its context layer.<sup><a href="#note-8">8</a></sup>
-   - <span class="tag tag-example">Example</span> Hex's Knowledge Engine runs a nightly curator agent over past threads and guides to build a knowledge graph, and it rates each piece of knowledge on a scale from Verified to Debunked.<sup><a href="#note-15">15</a></sup>
-   - <span class="tag tag-example">Example</span> LangChain's Knowledge Factory also uses a background curator agent that turns agent traces into reusable skills.<sup><a href="#note-16">16</a></sup>
-   - <span class="tag tag-example">Example</span> OpenAI's internal data agent rebuilds its context every day from table usage and past employee queries.<sup><a href="#note-17">17</a></sup>
-   - Automated maintenance anecdotally works best when curator agents fill in _structured fields_ instead of free-form text.<sup><a href="#note-18">18</a></sup> Curator agents can draw on all available signals, such as query logs, PR diffs, traces, and docs.
-     - <span class="tag tag-example">Example</span> Anthropic's agent improved once the team distilled past queries into structured reference docs for each domain. Raw access to the same queries barely helped.<sup><a href="#note-8">8</a></sup>
-     - <span class="tag tag-example">Example</span> Snowflake's Semantic View Autopilot turns query history into structured metric definitions for people to review.<sup><a href="#note-19">19</a></sup>
+   - <span class="tag tag-example">Example</span> Anthropic's accuracy fell from 95% to 65% in one month without any maintenance of its context layer.<sup><a href="#note-9">9</a></sup>
+   - <span class="tag tag-example">Example</span> Hex's Knowledge Engine runs a nightly curator agent over past threads and guides to build a knowledge graph, and it rates each piece of knowledge on a scale from Verified to Debunked.<sup><a href="#note-16">16</a></sup>
+   - <span class="tag tag-example">Example</span> LangChain's Knowledge Factory also uses a background curator agent that turns agent traces into reusable skills.<sup><a href="#note-17">17</a></sup>
+   - <span class="tag tag-example">Example</span> OpenAI's internal data agent rebuilds its context every day from table usage and past employee queries.<sup><a href="#note-18">18</a></sup>
+   - Automated maintenance anecdotally works best when curator agents fill in _structured fields_ instead of free-form text.<sup><a href="#note-19">19</a></sup> Curator agents can draw on all available signals, such as query logs, PR diffs, traces, and docs.
+     - <span class="tag tag-example">Example</span> Anthropic's agent improved once the team distilled past queries into structured reference docs for each domain. Raw access to the same queries barely helped.<sup><a href="#note-9">9</a></sup>
+     - <span class="tag tag-example">Example</span> Snowflake's Semantic View Autopilot turns query history into structured metric definitions for people to review.<sup><a href="#note-20">20</a></sup>
 3. <span class="tag tag-idea">Solution</span> **Evals:** How could orgs trust agents to complete data tasks correctly? Frontier orgs curate _evals_—a fixed suite of real business questions and tasks—and ship changes only when eval scores improve.
    - An eval consists of _tasks_. Each task pairs a prompt (such as a business question) with a rubric for checking the agent's answer. Orgs run each task _k_ times and measure how often the agent passes.
-     - Orgs anecdotally do not use the textbook pass@k (the probability that at least one of _k_ trials passes).<sup><a href="#note-20">20</a></sup> Instead, orgs count how many of the _k_ trials pass and average the pass rate across tasks.
-   - <span class="tag tag-example">Example</span> Hex's evals grade both the agent's final answer and whether the agent used the right resources, such as a specific semantic model.<sup><a href="#note-21">21</a></sup>
-   - <span class="tag tag-example">Example</span> Anthropic's internal evals tracked its agent's accuracy as it rose from 21% to over 95%.<sup><a href="#note-8">8</a></sup>
-   - Good evals often use deterministic rubrics, such as automated checks on a table's schema and freshness. Agents should definitely not grade their own work.<sup><a href="#note-22">22</a></sup>
+     - Orgs anecdotally do not use the textbook pass@k (the probability that at least one of _k_ trials passes).<sup><a href="#note-21">21</a></sup> Instead, orgs count how many of the _k_ trials pass and average the pass rate across tasks.
+   - <span class="tag tag-example">Example</span> Hex's evals grade both the agent's final answer and whether the agent used the right resources, such as a specific semantic model.<sup><a href="#note-22">22</a></sup>
+   - <span class="tag tag-example">Example</span> Anthropic's internal evals tracked its agent's accuracy as it rose from 21% to over 95%.<sup><a href="#note-9">9</a></sup>
+   - Good evals often use deterministic rubrics, such as automated checks on a table's schema and freshness. Agents should definitely not grade their own work.<sup><a href="#note-23">23</a></sup>
 4. <span class="tag tag-idea">Solution</span> **Enforcing governance at the lowest layer:** Where should orgs enforce data permissions for agents? Connecting an AI agent under one shared admin account breaks existing RBAC (Role-Based Access Control), so strong Shift 1 architectures push permission enforcement down to the lowest existing layer instead of inventing a new permission system.
-   - First, the agent acts as the user who asked the question and inherits their permissions via On-Behalf-Of (OBO) authorization.<sup><a href="#note-23">23</a></sup>
-   - Then the org's existing permission rules decide what the agent can see, exactly as they would for the user. Orgs already keep the rules in the data warehouse (which roles can read which tables and rows) and in their cloud provider's IAM (Identity and Access Management) system, which controls who can use which cloud services and files.<sup><a href="#note-24">24</a></sup>
-     - <span class="tag tag-example">Example</span> BigQuery's agents inherit BigQuery's existing permissions, so users only query data they are authorized to see.<sup><a href="#note-25">25</a></sup>
+   - First, the agent acts as the user who asked the question and inherits their permissions via On-Behalf-Of (OBO) authorization.<sup><a href="#note-24">24</a></sup>
+   - Then the org's existing permission rules decide what the agent can see, exactly as they would for the user. Orgs already keep the rules in the data warehouse (which roles can read which tables and rows) and in their cloud provider's IAM (Identity and Access Management) system, which controls who can use which cloud services and files.<sup><a href="#note-25">25</a></sup>
+     - <span class="tag tag-example">Example</span> BigQuery's agents inherit BigQuery's existing permissions, so users only query data they are authorized to see.<sup><a href="#note-26">26</a></sup>
    - Consequently, orgs whose data already lives in a warehouse have an early edge in Shift 1 because row- and column-level permissions already exist.
 5. <span class="tag tag-idea">Solution</span> **Generated reports and apps:** Static dashboards gave way to reports and small apps that agents build on demand over live data.
-   - <span class="tag tag-example">Example</span> MotherDuck's Dives let an agent turn a natural-language question into an interactive visualization that queries the warehouse in real time.<sup><a href="#note-26">26</a></sup>
+   - <span class="tag tag-example">Example</span> MotherDuck's Dives let an agent turn a natural-language question into an interactive visualization that queries the warehouse in real time.<sup><a href="#note-27">27</a></sup>
 
 
 - **Where Shift 1 ends:** Leading orgs are just reaching the end of Shift 1 today, while most orgs are still somewhere in the middle of it.
-- Fast-moving orgs like Ramp seem to have completed Shift 1 internally far ahead of most orgs and are already packaging turnkey products like Ramp Glass, an AI workspace Ramp now offers to other companies.<sup><a href="#note-27">27</a></sup>
+- Fast-moving orgs like Ramp seem to have completed Shift 1 internally far ahead of most orgs and are already packaging turnkey products like Ramp Glass, an AI workspace Ramp now offers to other companies.<sup><a href="#note-28">28</a></sup>
   - Still, turnkey products may not transfer cleanly to every org, because building context and evals firsthand may be what actually teaches orgs to use AI effectively.
   - We will learn a lot watching how such products evolve.
 
@@ -233,7 +233,7 @@ description: "If agents do almost all engineering and knowledge work better than
   5. **Trust as data analytics is fully democratized:** In Shift 1, everyone in an org, not just analysts, started asking agents data questions. **How does trust change as a result of democratization?** (h/t Hamilton Ulmer for this fantastic comment)
      - On one end of the spectrum, non-experts may over-rely on agents, i.e., act on analyses they cannot verify. On the other end, experts may show extreme skepticism and distrust any analysis they did not build.
      - Orgs need systems and processes that build trust across the whole spectrum.
-     - We can turn to one of my favorite CSCW data science papers for inspiration on how people trust data science.<sup><a href="#note-28">28</a></sup> In the paper, Passi and Jackson studied a corporate data science team, and their key insight was that trust arises from negotiation and translation between data scientists and business teams. Business teams trusted results not because they could validate the results themselves, but because data scientists translated the results into business terms and vouched for them.
+     - We can turn to one of my favorite CSCW data science papers for inspiration on how people trust data science.<sup><a href="#note-29">29</a></sup> In the paper, Passi and Jackson studied a corporate data science team, and their key insight was that trust arises from negotiation and translation between data scientists and business teams. Business teams trusted results not because they could validate the results themselves, but because data scientists translated the results into business terms and vouched for them.
      - **How can orgs operationalize Passi and Jackson's insight?**
        - <span class="tag tag-idea">Solution idea</span> Orgs can address non-experts' overreliance by keeping a set of analyses that experts have verified. For each new analysis, the agent then cites the verified analyses with similar reasoning, similar data sources, or both.
        - <span class="tag tag-idea">Solution idea</span> Orgs can address experts' skepticism and distrust in AI slop by giving experts visibility into what everyone—including non-experts—does with AI, such as which questions non-experts ask and which analyses they act on.
@@ -272,7 +272,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 
   - **Building the new stack with AI agents:** Orgs will likely rely heavily on AI agents to build and optimize the infrastructure above, accelerating development far beyond the pace of past software eras.
-  - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-29">29</a></sup>
+  - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-30">30</a></sup>
 
 #### Governance for Autonomous Agent Teams
 
@@ -283,7 +283,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - Agents also read unstructured files (such as S3 docs or sales calls), where useful product feedback often sits alongside PII or confidential terms.
        - <span class="tag tag-idea">Solution idea</span> We need to develop automated filters to strip PII and confidential terms from unstructured files before an agent reads them.
        - <span class="tag tag-idea">Solution idea</span> An alternative, much easier solution is to skip the filters. Orgs strip PII because human analysts see the data. If agents do all of the analysis and the model provider stores nothing (ZDR, or zero data retention), no human ever sees the PII. However, agents would then have permissions humans don't, which might make some orgs uncomfortable.
-  2. **Governing writes (actions in the world):** Human or LLM approval on every action slows orgs down (echoing Benn Stancil's _Go crazy, folks, go crazy_), yet unchecked agents risk legal or financial harm.<sup><a href="#note-30">30</a></sup>
+  2. **Governing writes (actions in the world):** Human or LLM approval on every action slows orgs down (echoing Benn Stancil's _Go crazy, folks, go crazy_), yet unchecked agents risk legal or financial harm.<sup><a href="#note-31">31</a></sup>
      - **How can orgs govern agent actions without slowing down?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop new frameworks for matching oversight to an action's reversibility and worst-case impact (users or dollars affected); e.g., a "risk-based" permissioning system.
        - <span class="tag tag-example">Example</span> Launching a low-budget GTM ad is a low-stakes action and should ship automatically after fast legal and brand checks; changing enterprise pricing is high-stakes and should require human sign-off.
@@ -337,7 +337,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - Some intent is easy to check (for example, "do not mention competitors by name"), while other intent needs interpretation (for example, "technical tone, no clickbait").
      - Orgs will therefore need automated checks aligned with human judgment.
   4. **Evolving intent over time**
-     - Intent cannot stay static, because of emergent misalignment and _criteria drift_ (humans revising old preferences after seeing concrete agent decisions or changes in the world).<sup><a href="#note-31">31</a></sup>
+     - Intent cannot stay static, because of emergent misalignment and _criteria drift_ (humans revising old preferences after seeing concrete agent decisions or changes in the world).<sup><a href="#note-32">32</a></sup>
      - Humans refine intent after seeing concrete examples, yet the examples sit buried in production traces humans will probably not read.
      - Orgs will need ways to surface the examples most likely to make humans refine intent.
 
@@ -376,54 +376,56 @@ Thank you to Bryan Bischof, Hamel Husain, Hamilton Ulmer, and many other folks a
 
 <span id="note-5"><strong>5.</strong></span> Sean Kandel, Andreas Paepcke, Joseph M. Hellerstein, and Jeffrey Heer. [Enterprise Data Analysis and Visualization: An Interview Study](https://doi.org/10.1109/TVCG.2012.219). *IEEE Transactions on Visualization and Computer Graphics* 18, 12 (VAST 2012).
 
-<span id="note-6"><strong>6.</strong></span> Katie Bauer. [The life and times of data teams in the AI era](https://hex.tech/blog/data-teams-in-ai-era/). Hex, July 17, 2026.
+<span id="note-6"><strong>6.</strong></span> As an aside, software faces the same question now that anyone can prompt an agent to build an app.
 
-<span id="note-7"><strong>7.</strong></span> Tristan Handy. [Five things I believe about the future of analytics](https://roundup.getdbt.com/p/five-things-i-believe-about-the-future). *The Analytics Engineering Roundup* (dbt Labs), April 19, 2026. The post predicts that agents will be the primary consumers of analytic data within 12 months.
+<span id="note-7"><strong>7.</strong></span> Katie Bauer. [The life and times of data teams in the AI era](https://hex.tech/blog/data-teams-in-ai-era/). Hex, July 17, 2026.
 
-<span id="note-8"><strong>8.</strong></span> Josh Cherry, Clement Peng, Johanne Jiao, Justin Leder, and Chen Chang. [How Anthropic enables self-service data analytics with Claude](https://claude.com/resources/articles/how-anthropic-enables-self-service-data-analytics-with-claude). Anthropic, June 3, 2026.
+<span id="note-8"><strong>8.</strong></span> Tristan Handy. [Five things I believe about the future of analytics](https://roundup.getdbt.com/p/five-things-i-believe-about-the-future). *The Analytics Engineering Roundup* (dbt Labs), April 19, 2026. The post predicts that agents will be the primary consumers of analytic data within 12 months.
 
-<span id="note-9"><strong>9.</strong></span> Fivetran. [The enterprise data infrastructure benchmark report 2026](https://www.fivetran.com/blog/the-enterprise-data-infrastructure-benchmark-report-2026). Fivetran, March 26, 2026. The report surveys 500 senior data and technology leaders.
+<span id="note-9"><strong>9.</strong></span> Josh Cherry, Clement Peng, Johanne Jiao, Justin Leder, and Chen Chang. [How Anthropic enables self-service data analytics with Claude](https://claude.com/resources/articles/how-anthropic-enables-self-service-data-analytics-with-claude). Anthropic, June 3, 2026.
 
-<span id="note-10"><strong>10.</strong></span> Fivetran. [Fivetran launches 2026 Agentic AI Readiness Index](https://www.fivetran.com/press/fivetran-launches-2026-agentic-ai-readiness-index-revealing-gap-between-enterprise-investment-and-data-preparedness-for-agentic-ai). Fivetran, May 5, 2026. The index uses a Redpoint Ventures survey of 400 data professionals.
+<span id="note-10"><strong>10.</strong></span> Fivetran. [The enterprise data infrastructure benchmark report 2026](https://www.fivetran.com/blog/the-enterprise-data-infrastructure-benchmark-report-2026). Fivetran, March 26, 2026. The report surveys 500 senior data and technology leaders.
 
-<span id="note-11"><strong>11.</strong></span> MotherDuck. [Context belongs in the warehouse](https://motherduck.com/blog/context-belongs-in-the-warehouse/). MotherDuck blog, 2026.
+<span id="note-11"><strong>11.</strong></span> Fivetran. [Fivetran launches 2026 Agentic AI Readiness Index](https://www.fivetran.com/press/fivetran-launches-2026-agentic-ai-readiness-index-revealing-gap-between-enterprise-investment-and-data-preparedness-for-agentic-ai). Fivetran, May 5, 2026. The index uses a Redpoint Ventures survey of 400 data professionals.
 
-<span id="note-12"><strong>12.</strong></span> Ian Macomber. [The Shape and Feel of the Post-AI Data Stack](https://www.iandmacomber.com/blog/post-ai-data-stack/). August 30, 2026.
+<span id="note-12"><strong>12.</strong></span> MotherDuck. [Context belongs in the warehouse](https://motherduck.com/blog/context-belongs-in-the-warehouse/). MotherDuck blog, 2026.
 
-<span id="note-13"><strong>13.</strong></span> Reilly Wood. [Designing MCP tools for agents: Lessons from building Datadog's MCP server](https://www.datadoghq.com/blog/engineering/mcp-server-agent-tools/). Datadog, March 4, 2026.
+<span id="note-13"><strong>13.</strong></span> Ian Macomber. [The Shape and Feel of the Post-AI Data Stack](https://www.iandmacomber.com/blog/post-ai-data-stack/). August 30, 2026.
 
-<span id="note-14"><strong>14.</strong></span> MotherDuck. [MotherDuck as an AI Agent Data Layer: How to Power LLM Workflows with DuckDB and the MCP Server](https://motherduck.com/learn/motherduck-ai-agent-data-layer/).
+<span id="note-14"><strong>14.</strong></span> Reilly Wood. [Designing MCP tools for agents: Lessons from building Datadog's MCP server](https://www.datadoghq.com/blog/engineering/mcp-server-agent-tools/). Datadog, March 4, 2026.
 
-<span id="note-15"><strong>15.</strong></span> Katherine Harrison. [Introducing the Knowledge Engine](https://hex.tech/blog/knowledge-engine/). Hex, November 19, 2026.
+<span id="note-15"><strong>15.</strong></span> MotherDuck. [MotherDuck as an AI Agent Data Layer: How to Power LLM Workflows with DuckDB and the MCP Server](https://motherduck.com/learn/motherduck-ai-agent-data-layer/).
 
-<span id="note-16"><strong>16.</strong></span> Harrison Chase. [How to build a knowledge factory](https://www.langchain.com/blog/knowledge-factory). LangChain, November 21, 2026.
+<span id="note-16"><strong>16.</strong></span> Katherine Harrison. [Introducing the Knowledge Engine](https://hex.tech/blog/knowledge-engine/). Hex, November 19, 2026.
 
-<span id="note-17"><strong>17.</strong></span> Bonnie Xu, Aravind Suresh, and Emma Tang. [Inside OpenAI's in-house data agent](https://openai.com/index/inside-our-in-house-data-agent/). OpenAI, January 29, 2026.
+<span id="note-17"><strong>17.</strong></span> Harrison Chase. [How to build a knowledge factory](https://www.langchain.com/blog/knowledge-factory). LangChain, November 21, 2026.
 
-<span id="note-18"><strong>18.</strong></span> Kirsten Lum. [Post on X about semantic layers](https://x.com/kirsten_lum_/status/2125614045118255211). November 25, 2026.
+<span id="note-18"><strong>18.</strong></span> Bonnie Xu, Aravind Suresh, and Emma Tang. [Inside OpenAI's in-house data agent](https://openai.com/index/inside-our-in-house-data-agent/). OpenAI, January 29, 2026.
 
-<span id="note-19"><strong>19.</strong></span> Snowflake. [Mining Query History to Build Better Semantic Models for AI](https://www.snowflake.com/en/engineering-blog/mining-query-history-to-build-better-semantic-models-for-ai/). Snowflake Engineering Blog, April 23, 2026.
+<span id="note-19"><strong>19.</strong></span> Kirsten Lum. [Post on X about semantic layers](https://x.com/kirsten_lum_/status/2125614045118255211). November 25, 2026.
 
-<span id="note-20"><strong>20.</strong></span> Mark Chen et al. [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374). arXiv:2107.03374, OpenAI, 2021. The paper popularized pass@k.
+<span id="note-20"><strong>20.</strong></span> Snowflake. [Mining Query History to Build Better Semantic Models for AI](https://www.snowflake.com/en/engineering-blog/mining-query-history-to-build-better-semantic-models-for-ai/). Snowflake Engineering Blog, April 23, 2026.
 
-<span id="note-21"><strong>21.</strong></span> Andrew Lee. [Introducing Evals](https://hex.tech/blog/evals/). Hex, August 4, 2026.
+<span id="note-21"><strong>21.</strong></span> Mark Chen et al. [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374). arXiv:2107.03374, OpenAI, 2021. The paper popularized pass@k.
 
-<span id="note-22"><strong>22.</strong></span> Ananth Packkildurai. [The Self-Organizing Data Stack](https://www.dataengineeringweekly.com/p/the-self-organizing-data-stack). *Data Engineering Weekly*, October 14, 2026.
+<span id="note-22"><strong>22.</strong></span> Andrew Lee. [Introducing Evals](https://hex.tech/blog/evals/). Hex, August 4, 2026.
 
-<span id="note-23"><strong>23.</strong></span> Databricks and Snowflake both document how agents can work with the permissions of the person who asked. See Databricks' [Authentication for agents](https://docs.databricks.com/aws/en/agents/custom-agents/agent-authentication) and Snowflake's [Horizon Context](https://docs.snowflake.com/en/user-guide/snowflake-horizon/horizon-context).
+<span id="note-23"><strong>23.</strong></span> Ananth Packkildurai. [The Self-Organizing Data Stack](https://www.dataengineeringweekly.com/p/the-self-organizing-data-stack). *Data Engineering Weekly*, October 14, 2026.
 
-<span id="note-24"><strong>24.</strong></span> Kirsten Lum. [Post on X about BYOP](https://x.com/kirsten_lum_/status/2124364530700714113). November 2026. Here's a nice post from Kirsten Lum arguing for letting the cloud provider's IAM set permissions on the ontology automatically.
+<span id="note-24"><strong>24.</strong></span> Databricks and Snowflake both document how agents can work with the permissions of the person who asked. See Databricks' [Authentication for agents](https://docs.databricks.com/aws/en/agents/custom-agents/agent-authentication) and Snowflake's [Horizon Context](https://docs.snowflake.com/en/user-guide/snowflake-horizon/horizon-context).
 
-<span id="note-25"><strong>25.</strong></span> Vasiya Krishnan and Jiaxun Wu. [Conversational analytics in BigQuery brings trusted agentic reasoning to everyone](https://cloud.google.com/blog/products/data-analytics/conversational-analytics-in-bigquery-now-ga). Google Cloud, June 30, 2026.
+<span id="note-25"><strong>25.</strong></span> Kirsten Lum. [Post on X about BYOP](https://x.com/kirsten_lum_/status/2124364530700714113). November 2026. Here's a nice post from Kirsten Lum arguing for letting the cloud provider's IAM set permissions on the ontology automatically.
 
-<span id="note-26"><strong>26.</strong></span> Jordan Tigani. [Duck, Dive, and Answer](https://motherduck.com/blog/duck-dive-and-answer/). MotherDuck blog, February 19, 2026.
+<span id="note-26"><strong>26.</strong></span> Vasiya Krishnan and Jiaxun Wu. [Conversational analytics in BigQuery brings trusted agentic reasoning to everyone](https://cloud.google.com/blog/products/data-analytics/conversational-analytics-in-bigquery-now-ga). Google Cloud, June 30, 2026.
 
-<span id="note-27"><strong>27.</strong></span> Eric Glyman. [Introducing Glass: Learn things once](https://ramp.com/blog/introducing-glass). Ramp, October 13, 2026.
+<span id="note-27"><strong>27.</strong></span> Jordan Tigani. [Duck, Dive, and Answer](https://motherduck.com/blog/duck-dive-and-answer/). MotherDuck blog, February 19, 2026.
 
-<span id="note-28"><strong>28.</strong></span> Samir Passi and Steven J. Jackson. [Trust in Data Science: Collaboration, Translation, and Accountability in Corporate Data Science Projects](https://arxiv.org/abs/2002.03389). Proc. ACM Hum.-Comput. Interact. 2, CSCW, Article 136, November 2018.
+<span id="note-28"><strong>28.</strong></span> Eric Glyman. [Introducing Glass: Learn things once](https://ramp.com/blog/introducing-glass). Ramp, October 13, 2026.
 
-<span id="note-29"><strong>29.</strong></span> Aditya G. Parameswaran, Shubham Agarwal, Kerem Akillioglu, Shreya Shankar, Sepanta Zeighami, Rishabh Iyer, Matei Zaharia, Alvin Cheung, Natacha Crooks, Joseph Gonzalez, Joseph Hellerstein, and Ion Stoica. [Intelligence is Free, Now What? Data Systems for, of, and by Agents](https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what/). BAIR Blog, July 7, 2026.
+<span id="note-29"><strong>29.</strong></span> Samir Passi and Steven J. Jackson. [Trust in Data Science: Collaboration, Translation, and Accountability in Corporate Data Science Projects](https://arxiv.org/abs/2002.03389). Proc. ACM Hum.-Comput. Interact. 2, CSCW, Article 136, November 2018.
 
-<span id="note-30"><strong>30.</strong></span> Benn Stancil. [Go crazy, folks, go crazy](https://benn.substack.com/p/go-crazy-folks-go-crazy). February 13, 2026. The post argues that _“the right way and winning way aren’t necessarily the same thing.”_
+<span id="note-30"><strong>30.</strong></span> Aditya G. Parameswaran, Shubham Agarwal, Kerem Akillioglu, Shreya Shankar, Sepanta Zeighami, Rishabh Iyer, Matei Zaharia, Alvin Cheung, Natacha Crooks, Joseph Gonzalez, Joseph Hellerstein, and Ion Stoica. [Intelligence is Free, Now What? Data Systems for, of, and by Agents](https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what/). BAIR Blog, July 7, 2026.
 
-<span id="note-31"><strong>31.</strong></span> Shreya Shankar, J.D. Zamfirescu-Pereira, Björn Hartmann, Aditya G. Parameswaran, and Ian Arawjo. [Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences](https://doi.org/10.1145/3654777.3676450). In *UIST 2024*.
+<span id="note-31"><strong>31.</strong></span> Benn Stancil. [Go crazy, folks, go crazy](https://benn.substack.com/p/go-crazy-folks-go-crazy). February 13, 2026. The post argues that _“the right way and winning way aren’t necessarily the same thing.”_
+
+<span id="note-32"><strong>32.</strong></span> Shreya Shankar, J.D. Zamfirescu-Pereira, Björn Hartmann, Aditya G. Parameswaran, and Ian Arawjo. [Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences](https://doi.org/10.1145/3654777.3676450). In *UIST 2024*.
