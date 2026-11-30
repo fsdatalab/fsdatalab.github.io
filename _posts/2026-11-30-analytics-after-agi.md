@@ -57,7 +57,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 - AI agents already beat most data engineers at writing SQL and building pipelines, and often even beat humans at reasoning about data.
   - There is a lot of anxiety right now about whether AI agents make data work obsolete.
-  - At the same time, leaders care about data more than ever, because AI depends on well-organized data.
+  - At the same time, execs have never been more excited about data, because they see that AI only works on top of well-organized data.
   - I firmly believe **agents are opening the biggest greenfield frontier in data analytics we have ever seen.**
   - Everyone in data can feel an exciting, massive shift ahead, yet nobody has a clear map.
 - Assuming we have entered a **"post-AGI" world** (where agents do almost all engineering and knowledge work faster and better than humans), what will the future of data analytics look like? I attempt to map out a vision.
