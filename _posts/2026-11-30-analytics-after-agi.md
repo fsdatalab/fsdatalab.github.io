@@ -226,10 +226,10 @@ description: "If agents do almost all engineering and knowledge work better than
   5. **Trust as data analytics is fully democratized:** In Shift 1, everyone in an org, not just analysts, started asking agents data questions. **How does trust change as a result of democratization?** (h/t Hamilton Ulmer for this fantastic comment)
      - On one end of the spectrum, non-experts may over-rely on agents, i.e., act on analyses they cannot verify. On the other end, experts may show extreme skepticism and distrust any analysis they did not build.
      - Orgs need systems and processes that build trust across the whole spectrum.
-     - We can turn to one of my favorite CSCW data science papers for inspiration on how people trust data science. Passi and Jackson studied a corporate data science team. Their key insight is that business teams trusted results partly because analysts discussed and explained the results with them.<sup><a href="#note-28">28</a></sup>
+     - We can turn to one of my favorite CSCW data science papers for inspiration on how people trust data science. Passi and Jackson studied a corporate data science team. Their key insight is that trust arises from negotiation and translation between data scientists and business teams. Business teams trusted results not because they could validate the results themselves, but because data scientists translated the results into business terms and vouched for them.<sup><a href="#note-28">28</a></sup>
      - **How can orgs operationalize Passi and Jackson's insight?**
-       - <span class="tag tag-idea">Solution idea</span> Orgs can address experts' skepticism and distrust in AI slop by giving experts visibility into what everyone—including non-experts—does with AI, such as which questions non-experts ask and which analyses they act on.
        - <span class="tag tag-idea">Solution idea</span> Orgs can address non-experts' overreliance by keeping a set of analyses that experts have verified. For each new analysis, the agent then cites the verified analyses with similar reasoning, similar data sources, or both.
+       - <span class="tag tag-idea">Solution idea</span> Orgs can address experts' skepticism and distrust in AI slop by giving experts visibility into what everyone—including non-experts—does with AI, such as which questions non-experts ask and which analyses they act on.
        - I am really excited to see what new CSCW practices emerge here.
 
 #### Ultra-High-Throughput Infrastructure
