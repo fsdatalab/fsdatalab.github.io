@@ -173,7 +173,6 @@ description: "If agents do almost all engineering and knowledge work better than
    - <span class="tag tag-example">Example</span> Hex's evals grade both the agent's final answer and whether the agent used the right resources, such as a specific semantic model.<sup><a href="#note-21">21</a></sup>
    - <span class="tag tag-example">Example</span> Anthropic's internal evals tracked its agent's accuracy as it rose from 21% to over 95%.<sup><a href="#note-8">8</a></sup>
    - Good evals often use deterministic rubrics, such as automated checks on a table's schema and freshness. Agents should definitely not grade their own work.<sup><a href="#note-22">22</a></sup>
-   - Evals tell orgs whether agents are right, yet an open question remains: **how does trust in data change once everyone in an org, not just analysts, can ask agents data questions?** (h/t Hamilton Ulmer)
 4. <span class="tag tag-idea">Solution</span> **Enforcing governance at the lowest layer:** Where should orgs enforce data permissions for agents? Connecting an AI agent under one shared admin account breaks existing RBAC (Role-Based Access Control), so strong Shift 1 architectures push permission enforcement down to the lowest existing layer instead of inventing a new permission system.
    - First, the agent acts as the user who asked the question and inherits their permissions via On-Behalf-Of (OBO) authorization.<sup><a href="#note-23">23</a></sup>
    - Then the org's existing permission rules decide what the agent can see, exactly as they would for the user. Orgs already keep the rules in the data warehouse (which roles can read which tables and rows) and in their cloud provider's IAM (Identity and Access Management) system, which controls who can use which cloud services and files.<sup><a href="#note-24">24</a></sup>
@@ -224,6 +223,14 @@ description: "If agents do almost all engineering and knowledge work better than
        - <span class="tag tag-idea">Solution idea</span> We need to study how humans skim and verify large volumes of AI-generated analysis (building on [Five Principles for Generating Readable AI Text in Bulk](https://fsdatalab.github.io/blog/agent-text-at-scale/)) and encode the findings into reporting guidelines for agents.
        - Having people read AI-written analysis, especially prose, is probably the wrong answer. Operators are used to scanning large numbers of graphs and have a "fingertip feel" (h/t Hamilton Ulmer) for the business.
      - **What replaces dashboards as the place where humans make decisions?** Shift 1 reports and apps still answer one question at a time. Decision tools may need to change shape as agents and people work, and nobody knows what they will look like yet.
+  5. **Trust as data analytics is fully democratized:** In Shift 1, everyone in an org, not just analysts, started asking agents data questions. **How does trust change as a result of democratization?** (h/t Hamilton Ulmer for this fantastic comment)
+     - On one end of the spectrum, non-experts may over-rely on agents, i.e., act on analyses they cannot verify. On the other end, experts may show extreme skepticism and distrust any analysis they did not build.
+     - Orgs need systems and processes that build trust across the whole spectrum.
+     - We can turn to one of my favorite CSCW data science papers for inspiration on how people trust data science. Passi and Jackson studied a corporate data science team. Their key insight is that business teams trusted results partly because analysts discussed and explained the results with them.<sup><a href="#note-28">28</a></sup>
+     - **How can orgs operationalize Passi and Jackson's insight?**
+       - <span class="tag tag-idea">Solution idea</span> Orgs can address experts' skepticism and distrust in AI slop by giving experts visibility into what everyone—including non-experts—does with AI, such as which questions non-experts ask and which analyses they act on.
+       - <span class="tag tag-idea">Solution idea</span> Orgs can address non-experts' overreliance by keeping a set of analyses that experts have verified. For each new analysis, the agent then cites the verified analyses with similar reasoning, similar data sources, or both.
+       - I am really excited to see what new CSCW practices emerge here.
 
 #### Ultra-High-Throughput Infrastructure
 
@@ -258,7 +265,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 
   - **Building the new stack with AI agents:** Orgs will likely rely heavily on AI agents to build and optimize the infrastructure above, accelerating development far beyond the pace of past software eras.
-  - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-28">28</a></sup>
+  - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-29">29</a></sup>
 
 #### Governance for Autonomous Agent Teams
 
@@ -269,7 +276,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - Agents also read unstructured files (such as S3 docs or sales calls), where useful product feedback often sits alongside PII or confidential terms.
        - <span class="tag tag-idea">Solution idea</span> We need to develop automated filters to strip PII and confidential terms from unstructured files before an agent reads them.
        - <span class="tag tag-idea">Solution idea</span> An alternative, much easier solution is to skip the filters. Orgs strip PII because human analysts see the data. If agents do all of the analysis and the model provider stores nothing (ZDR, or zero data retention), no human ever sees the PII. However, agents would then have permissions humans don't, which might make some orgs uncomfortable.
-  2. **Governing writes (actions in the world):** Human or LLM approval on every action slows orgs down (echoing Benn Stancil's _Go crazy, folks, go crazy_), yet unchecked agents risk legal or financial harm.<sup><a href="#note-29">29</a></sup>
+  2. **Governing writes (actions in the world):** Human or LLM approval on every action slows orgs down (echoing Benn Stancil's _Go crazy, folks, go crazy_), yet unchecked agents risk legal or financial harm.<sup><a href="#note-30">30</a></sup>
      - **How can orgs govern agent actions without slowing down?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop new frameworks for matching oversight to an action's reversibility and worst-case impact (users or dollars affected); e.g., a "risk-based" permissioning system.
        - <span class="tag tag-example">Example</span> Launching a low-budget GTM ad is a low-stakes action and should ship automatically after fast legal and brand checks; changing enterprise pricing is high-stakes and should require human sign-off.
@@ -323,7 +330,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - Some intent is easy to check (for example, "do not mention competitors by name"), while other intent needs interpretation (for example, "technical tone, no clickbait").
      - Orgs will therefore need automated checks aligned with human judgment.
   4. **Evolving intent over time**
-     - Intent cannot stay static, because of emergent misalignment and _criteria drift_ (humans revising old preferences after seeing concrete agent decisions or changes in the world).<sup><a href="#note-30">30</a></sup>
+     - Intent cannot stay static, because of emergent misalignment and _criteria drift_ (humans revising old preferences after seeing concrete agent decisions or changes in the world).<sup><a href="#note-31">31</a></sup>
      - Humans refine intent after seeing concrete examples, yet the examples sit buried in production traces humans will probably not read.
      - Orgs will need ways to surface the examples most likely to make humans refine intent.
 
@@ -406,8 +413,10 @@ Thank you to Bryan Bischof, Hamel Husain, Hamilton Ulmer, and many other folks a
 
 <span id="note-27"><strong>27.</strong></span> Eric Glyman. [Introducing Glass: Learn things once](https://ramp.com/blog/introducing-glass). Ramp, October 13, 2026.
 
-<span id="note-28"><strong>28.</strong></span> Aditya G. Parameswaran, Shubham Agarwal, Kerem Akillioglu, Shreya Shankar, Sepanta Zeighami, Rishabh Iyer, Matei Zaharia, Alvin Cheung, Natacha Crooks, Joseph Gonzalez, Joseph Hellerstein, and Ion Stoica. [Intelligence is Free, Now What? Data Systems for, of, and by Agents](https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what/). BAIR Blog, July 7, 2026.
+<span id="note-28"><strong>28.</strong></span> Samir Passi and Steven J. Jackson. [Trust in Data Science: Collaboration, Translation, and Accountability in Corporate Data Science Projects](https://arxiv.org/abs/2002.03389). Proc. ACM Hum.-Comput. Interact. 2, CSCW, Article 136, November 2018.
 
-<span id="note-29"><strong>29.</strong></span> Benn Stancil. [Go crazy, folks, go crazy](https://benn.substack.com/p/go-crazy-folks-go-crazy). February 13, 2026. The post argues that _“the right way and winning way aren’t necessarily the same thing.”_
+<span id="note-29"><strong>29.</strong></span> Aditya G. Parameswaran, Shubham Agarwal, Kerem Akillioglu, Shreya Shankar, Sepanta Zeighami, Rishabh Iyer, Matei Zaharia, Alvin Cheung, Natacha Crooks, Joseph Gonzalez, Joseph Hellerstein, and Ion Stoica. [Intelligence is Free, Now What? Data Systems for, of, and by Agents](https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what/). BAIR Blog, July 7, 2026.
 
-<span id="note-30"><strong>30.</strong></span> Shreya Shankar, J.D. Zamfirescu-Pereira, Björn Hartmann, Aditya G. Parameswaran, and Ian Arawjo. [Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences](https://doi.org/10.1145/3654777.3676450). In *UIST 2024*.
+<span id="note-30"><strong>30.</strong></span> Benn Stancil. [Go crazy, folks, go crazy](https://benn.substack.com/p/go-crazy-folks-go-crazy). February 13, 2026. The post argues that _“the right way and winning way aren’t necessarily the same thing.”_
+
+<span id="note-31"><strong>31.</strong></span> Shreya Shankar, J.D. Zamfirescu-Pereira, Björn Hartmann, Aditya G. Parameswaran, and Ian Arawjo. [Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences](https://doi.org/10.1145/3654777.3676450). In *UIST 2024*.
