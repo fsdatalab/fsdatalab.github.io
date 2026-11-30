@@ -12,7 +12,7 @@ image:
   path: /assets/blog/analytics-after-agi/social-preview.png
   width: 1200
   height: 630
-  alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take on one more level of responsibility at a time, from running analysis to choosing the questions."
+  alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take on one more level of responsibility at a time, from executing analysis to directing the questions."
 description: "If agents do almost all engineering and knowledge work better than humans, what happens to data analytics? This article attempts to map out a vision."
 ---
 
@@ -25,13 +25,13 @@ description: "If agents do almost all engineering and knowledge work better than
       <li><a href="#thesis-at-least-three-left-shifts">Thesis: At Least Three “Left Shifts”.</a></li>
     </ol>
   </li>
-  <li><a href="#shift-1-agents-do-the-analysts-work">Shift 1: Agents Do the Analyst’s Work.</a>
+  <li><a href="#shift-1-agents-execute">Shift 1: Agents Execute.</a>
     <ol>
       <li><a href="#the-lead-up">The Lead-Up.</a></li>
       <li><a href="#what-happened--solutions-that-frontier-players-built">What Happened / Solutions that Frontier Players Built.</a></li>
     </ol>
   </li>
-  <li><a href="#shift-2-agents-make-the-decisions">Shift 2: Agents Make the Decisions.</a>
+  <li><a href="#shift-2-agents-decide">Shift 2: Agents Decide.</a>
     <ol>
       <li><a href="#the-lead-up--the-shift">The Lead-Up &amp; The Shift.</a></li>
       <li><a href="#trust-and-communicating-work-users-can-trust">Trust and Communicating Work Users Can Trust.</a></li>
@@ -39,7 +39,7 @@ description: "If agents do almost all engineering and knowledge work better than
       <li><a href="#governance-for-autonomous-agent-teams">Governance for Autonomous Agent Teams.</a></li>
     </ol>
   </li>
-  <li><a href="#shift-3-agents-choose-the-questions">Shift 3: Agents Choose the Questions.</a>
+  <li><a href="#shift-3-agents-direct">Shift 3: Agents Direct.</a>
     <ol>
       <li><a href="#the-lead-up--the-shift-1">The Lead-Up &amp; The Shift.</a></li>
       <li><a href="#co-optimizing-the-model-the-harness-and-the-data-system">Co-Optimizing the Model, the Harness, and the Data System.</a></li>
@@ -92,7 +92,7 @@ description: "If agents do almost all engineering and knowledge work better than
 ### Thesis: At Least Three "Left Shifts"
 
 <figure id="figure-1" style="width: min(52rem, calc(100vw - 3rem));">
-  <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. Four levels of responsibility run from setting high-level objectives and taste, to choosing questions, to enumerating hypotheses and deciding, to running analysis and pipelines. Before AI, humans lead all levels. In Shift 1, agents do the analyst's work. In Shift 2, agents make the decisions. In Shift 3, agents choose the questions.">
+  <img src="{{ '/assets/blog/analytics-after-agi/left-shifts.svg' | relative_url }}" alt="Three left shifts in data analytics. Four levels of responsibility run from setting high-level objectives and taste, to directing the questions, to enumerating hypotheses and deciding, to executing analysis and pipelines. Before AI, humans lead all levels. In Shift 1, agents execute. In Shift 2, agents decide. In Shift 3, agents direct the questions.">
 </figure>
 
 - Data analytics will evolve through at least _three "left shifts"_ up the levels of responsibility, moving humans progressively upstream from manual execution toward higher-level direction.
@@ -102,16 +102,16 @@ description: "If agents do almost all engineering and knowledge work better than
   - Paradox: The promise of AI is that humans will work _less_ and have more personal time, because agents can do the work. In reality, today's most productive agent users work more than usual to supervise their agents.
 - <span class="tag tag-example">Example</span> Here's an illustrative Go-To-Market (GTM) example across all four levels. We will use this example for the remainder of the article.
   - **Before AI:** A marketing lead notices enterprise signups dipped in Q3. They want to understand why. They ask an analyst to build a funnel dashboard. They wait two days for this dashboard.
-  - **Shift 1 (Agents Do the Analyst's Work):** The marketing lead asks an AI agent to build a dashboard. They get the dashboard back in 5 minutes. They slice and dice the data, immediately exposing conflicting “qualified lead” definitions, and update the semantic and context layers (see [Shift 1](#what-happened--solutions-that-frontier-players-built) to learn more).
-  - **Shift 2 (Agents Make the Decisions):** The marketing team gives an agent team one clear target—“go recover the Q3 signups.” The agents hypothesize why signups dipped and run parallel campaigns to test each hypothesis. The agents learn which campaigns work over time. The marketing team reads a summary of what the agents tried and what worked, instead of approving each campaign.
-  - **Shift 3 (Agents Choose the Questions):** By now, agents run and learn from campaigns on their own. Here, the marketing leader only sets growth goals and _taste_ (brand objectives and out-of-distribution human judgment). The agents choose which questions to pursue, such as which buyer objections are emerging, and propose new experiments themselves.
+  - **Shift 1 (Agents Execute):** The marketing lead asks an AI agent to build a dashboard. They get the dashboard back in 5 minutes. They slice and dice the data, immediately exposing conflicting “qualified lead” definitions, and update the semantic and context layers (see [Shift 1](#what-happened--solutions-that-frontier-players-built) to learn more).
+  - **Shift 2 (Agents Decide):** The marketing team gives an agent team one clear target—“go recover the Q3 signups.” The agents hypothesize why signups dipped and run parallel campaigns to test each hypothesis. The agents learn which campaigns work over time. The marketing team reads a summary of what the agents tried and what worked, instead of approving each campaign.
+  - **Shift 3 (Agents Direct):** By now, agents run and learn from campaigns on their own. Here, the marketing leader only sets growth goals and _taste_ (brand objectives and out-of-distribution human judgment). The agents choose which questions to pursue, such as which buyer objections are emerging, and propose new experiments themselves.
 - In successful orgs, everyone will be able to "do analytics." Fewer decisions will be vibes-based; more decisions will be data-driven.
   - **Agents will clearly raise the floor:** anyone can get a reliable answer to a data question. **Will agents raise the ceiling as well, and how?**
   - It is unclear whether, post-AGI, everyone will do analytics equally well, or whether orgs will still deem some humans "experts" at the dark and mystical art of data analytics.<sup><a href="#note-6">6</a></sup>
   - I suspect a hierarchy of excellence in data-driven decision-making will remain, because good decisions are relative: when every org has the same agents, the best decisions are the ones that beat what everyone else's agents find.
   - Shifts 1 and 2 mostly describe floor-raising work (e.g., context layers, evals, and governance make every answer more trustworthy). Shift 3 is more about raising the ceiling, through original human ideas.
 
-## Shift 1: Agents Do the Analyst's Work
+## Shift 1: Agents Execute
 
 ### The Lead-Up
 
@@ -192,7 +192,7 @@ description: "If agents do almost all engineering and knowledge work better than
   - Still, turnkey products may not transfer cleanly to every org, because building context and evals firsthand may be what actually teaches orgs to use AI effectively.
   - We will learn a lot watching how such products evolve.
 
-## Shift 2: Agents Make the Decisions
+## Shift 2: Agents Decide
 
 ### The Lead-Up & The Shift
 
@@ -291,7 +291,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - **How can orgs investigate mistakes after the fact?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop reliable audit logs built on agent traces to record every file an agent team read and every action the agents took.
 
-## Shift 3: Agents Choose the Questions
+## Shift 3: Agents Direct
 
 ### The Lead-Up & The Shift
 
@@ -315,7 +315,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 #### A New "Intent Layer"
 
-- **What happens when agents choose the questions?** Humans kept high-level goals and team trade-offs in their heads through Shift 2. Unwritten intent breaks down once agents act fully autonomously across an org.
+- **What happens when agents direct the questions?** Humans kept high-level goals and team trade-offs in their heads through Shift 2. Unwritten intent breaks down once agents act fully autonomously across an org.
 - **Why specifying intent matters:** Differentiated ideas will come from humans, not agents (see more in "Cultivating Original Ideas" below).
 - **Why following intent will be hard for agents:** Human instructions are fundamentally underspecified, because humans can't write down their preferences on everything.
   - Humans often don't know what they want until they see it, even if they could write down every preference.
