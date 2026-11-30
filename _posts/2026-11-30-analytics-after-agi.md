@@ -347,7 +347,7 @@ description: "If agents do almost all engineering and knowledge work better than
   - Pure execution skill matters less for us as individuals once agents can build almost anything.
   - What sets us apart are our human stories and motivations, bringing outside context and caring deeply enough to push a non-obvious direction.
 - **Where will original human ideas come from?** Humans who spend all day chatting with AI agents (or engaging with AI agents on social media) will stop generating fresh, out-of-distribution ideas—collapsing human thinking onto the same distribution as the models. Orgs will need to cultivate diverse, original human ideas to complement what agents propose.
-  - Craft might matter for developing taste: people may only learn what good looks like by working with data by hand. If humans stop working with data directly, taste will likely change.
+  - It might turn out that craft will matter for developing taste: people may only learn what "good looks like" by working with data by hand. If humans stop working with data directly, taste will likely change.
   - Orgs will need to actively encourage offline, AI-free experiences: reading books, traveling, meeting new people, and deep thinking without an AI.
   - Radical new work cadences are not far-fetched—such as mini-sabbaticals or "six months on, six months off" rotations, where returning employees bring fresh perspectives and regroup with different teammates each cycle.
   - Freer movement of people across academia and different industries—not just inside one org—gives orgs a steady supply of outside context.
