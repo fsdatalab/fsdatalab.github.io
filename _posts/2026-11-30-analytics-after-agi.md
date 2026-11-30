@@ -263,7 +263,7 @@ description: "If agents do almost all engineering and knowledge work better than
          - Decision models, such as TypeSafe's [Jev](https://typesafe.ai), could be a new primitive here.
   4. **Runtimes for swarms:** Exploring hypotheses effectively requires running large agent swarms efficiently, i.e., without wasting GPU and CPU cycles.
      - **How can runtimes execute agent swarms efficiently?**
-       - <span class="tag tag-idea">Solution idea</span> We need to build dedicated swarm runtimes to predict resource demand and co-schedule execution (e.g., sharing KV caches and sandboxes) while saturating both GPUs (inference) and CPUs (tool calls).
+       - <span class="tag tag-idea">Solution idea</span> We need to build dedicated swarm runtimes to predict resource demand and co-schedule execution (e.g., sharing KV caches and sandboxes) so neither GPUs (inference) nor CPUs (tool calls) sit idle.
 
 
   - **Building the new stack with AI agents:** Orgs will likely rely heavily on AI agents to build and optimize the infrastructure above, accelerating development far beyond the pace of past software eras.
