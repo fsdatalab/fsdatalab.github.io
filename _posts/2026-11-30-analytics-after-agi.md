@@ -105,6 +105,11 @@ description: "If agents do almost all engineering and knowledge work better than
   - **Shift 1 (Agents Do the Analyst's Work):** The marketing lead asks an AI agent to build a dashboard. They get the dashboard back in 5 minutes. They slice and dice the data, immediately exposing conflicting “qualified lead” definitions, and update the semantic and context layers (see [Shift 1](#what-happened--solutions-that-frontier-players-built) to learn more).
   - **Shift 2 (Agents Make the Decisions):** The marketing team gives an agent team one clear target—“go recover the Q3 signups.” The agents hypothesize why signups dipped and run parallel campaigns to test each hypothesis. The agents learn which campaigns work over time. The marketing team reads a summary of what the agents tried and what worked, instead of approving each campaign.
   - **Shift 3 (Agents Choose the Questions):** By now, agents run and learn from campaigns on their own. Here, the marketing leader only sets growth goals and _taste_ (brand objectives and out-of-distribution human judgment). The agents choose which questions to pursue, such as which buyer objections are emerging, and propose new experiments themselves.
+- In successful orgs, everyone will be able to "do analytics." Fewer decisions will be vibes-based; more decisions will be data-driven.
+  - Agents will clearly raise the floor: anyone can get a reliable answer to a data question. Will agents raise the ceiling as well, and how?
+  - It is unclear whether, post-AGI, everyone will do analytics equally well, or whether orgs will still deem some humans "experts" at the dark art of data. Software faces the same question now that anyone can prompt an agent to build an app.
+  - I suspect a hierarchy of excellence will remain, because good decisions are relative: when every org has the same agents, the best decisions are the ones that beat what everyone else's agents find.
+  - Shifts 1 and 2 mostly describe floor-raising work (e.g., context layers, evals, and governance make every answer more trustworthy). Shift 3 is more about raising the ceiling, through original human ideas.
 
 ## Shift 1: Agents Do the Analyst's Work
 
