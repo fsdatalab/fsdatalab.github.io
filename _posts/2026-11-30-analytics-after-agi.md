@@ -217,7 +217,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - With so many experiments running, orgs will once again struggle to reach consensus on what is true, because different agents can reach conflicting conclusions from the same data.
      - **How can orgs decide which agent conclusions to trust?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop runtime "what-if" sensitivity checks to test whether a conclusion is steady/consistent across small variations (such as shifting date windows or metric filters)—raising confidence when variations agree and flagging wild swings automatically.
-       - <span class="tag tag-idea">Solution idea</span> Another idea is to cross-check a conclusion against redundant data sources (h/t Hamel Husain). Most businesses record overlapping numbers across HR, payroll, finance, and marketing systems, and the most trustworthy sources (such as financial reports) must reconcile.
+       - <span class="tag tag-idea">Solution idea</span> Another solution idea is to keep a set of “verified” analyses that agents can check intermediate numbers against when doing new analyses. This is how humans build trust in numbers, too. (h/t Hamel Husain)
        - Any solution here can probably live in the agent harness.
   4. **Present agent work so humans can review and trust it:** Agents do not need visual dashboards (agents can query raw tables and materialized views directly), yet humans still need to review what agents did.
      - Dumping long reasoning reports or flooded dashboards forces people into slow, exhausting review with no quick way to spot what matters or looks off.
