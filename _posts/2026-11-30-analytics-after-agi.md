@@ -356,7 +356,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 - **More shifts will come:** Shift 3 will likely not be the last left shift, but thinking further ahead is too hard for now. Even for the three shifts above, the tactical questions of how to define them more concretely and build them are wide open.
 - **AI is resetting the field; not ending it:** Designing around human attention built a massive data analytics industry over the last few decades, and shifting human attention further left opens a far bigger chapter ahead.
-- **Foundational abstractions are still waiting to be invented:** Every left shift creates wide-open problems across databases, systems, security, ML, HCI, and formal methods where the winning abstractions do not exist yet.
+- **Foundational abstractions are still waiting to be invented:** Every left shift creates wide-open problems across databases, systems, security, AI/ML, HCI, programming languages, and formal methods where the winning abstractions do not exist yet.
 - **Now is a fantastic time to build:** Researchers and builders in industry and academia have a rare opportunity to rethink how data analytics works. We have a chance to make history, and the people who start now will shape data analytics for decades to come.
 
 
