@@ -57,6 +57,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 - AI agents already beat most data engineers at writing SQL and building pipelines, and often even beat humans at reasoning about data.
   - There is a lot of anxiety right now about whether AI agents make data work obsolete.
+  - At the same time, execs have never been more excited about data, because they see that AI only works on top of well-organized data.
   - I firmly believe **agents are opening the biggest greenfield frontier in data analytics we have ever seen.**
   - Everyone in data can feel an exciting, massive shift ahead, yet nobody has a clear map.
 - Assuming we have entered a **"post-AGI" world** (where agents do almost all engineering and knowledge work faster and better than humans), what will the future of data analytics look like? I attempt to map out a vision.
@@ -114,6 +115,7 @@ description: "If agents do almost all engineering and knowledge work better than
 - However, analytical workflows still broke at scale, mostly from messy enterprise data rather than agent mistakes: asking far more questions simply exposed inconsistencies already hiding in the warehouse.
   - <span class="tag tag-example">Example</span> Naively giving agents past queries and answers did not work. Anthropic's agent answered 21% of analytics questions correctly on its own. Giving the agent raw access to thousands of prior queries changed accuracy by < 1%.<sup><a href="#note-8">8</a></sup>
   - <span class="tag tag-example">Example</span> Apparently 97% of enterprises report some disruption to AI or analytics initiatives.<sup><a href="#note-9">9</a></sup> 41% of orgs already use agentic AI in production, yet only 15% feel fully prepared to support it (whatever that means).<sup><a href="#note-10">10</a></sup>
+  - On the bright side, exposing inconsistencies pushed data teams to clean up their most important data sources and bring more rigor to data curation.
 
 ### What Happened / Solutions that Frontier Players Built
 
@@ -172,15 +174,18 @@ description: "If agents do almost all engineering and knowledge work better than
    - <span class="tag tag-example">Example</span> Hex's evals grade both the agent's final answer and whether the agent used the right resources, such as a specific semantic model.<sup><a href="#note-21">21</a></sup>
    - <span class="tag tag-example">Example</span> Anthropic's internal evals tracked its agent's accuracy as it rose from 21% to over 95%.<sup><a href="#note-8">8</a></sup>
    - Good evals often use deterministic rubrics, such as automated checks on a table's schema and freshness. Agents should definitely not grade their own work.<sup><a href="#note-22">22</a></sup>
+   - Evals tell orgs whether agents are right, yet an open question remains: **how does trust in data change once everyone in an org, not just analysts, can ask agents data questions?** (h/t Hamilton Ulmer)
 4. <span class="tag tag-idea">Solution</span> **Enforcing governance at the lowest layer:** Where should orgs enforce data permissions for agents? Connecting an AI agent under one shared admin account breaks existing RBAC (Role-Based Access Control), so strong Shift 1 architectures push permission enforcement down to the lowest existing layer instead of inventing a new permission system.
    - First, the agent acts as the user who asked the question and inherits their permissions via On-Behalf-Of (OBO) authorization.<sup><a href="#note-23">23</a></sup>
    - Then the org's existing permission rules decide what the agent can see, exactly as they would for the user. Orgs already keep the rules in the data warehouse (which roles can read which tables and rows) and in their cloud provider's IAM (Identity and Access Management) system, which controls who can use which cloud services and files.<sup><a href="#note-24">24</a></sup>
      - <span class="tag tag-example">Example</span> BigQuery's agents inherit BigQuery's existing permissions, so users only query data they are authorized to see.<sup><a href="#note-25">25</a></sup>
    - Consequently, orgs whose data already lives in a warehouse have an early edge in Shift 1 because row- and column-level permissions already exist.
+5. <span class="tag tag-idea">Solution</span> **Generated reports and apps:** Static dashboards gave way to reports and small apps that agents build on demand over live data.
+   - <span class="tag tag-example">Example</span> MotherDuck's Dives let an agent turn a natural-language question into an interactive visualization that queries the warehouse in real time.<sup><a href="#note-26">26</a></sup>
 
 
 - **Where Shift 1 ends:** Leading orgs are just reaching the end of Shift 1 today, while most orgs are still somewhere in the middle of it.
-- Fast-moving orgs like Ramp seem to have completed Shift 1 internally far ahead of most orgs and are already packaging turnkey products like Ramp Glass, an AI workspace Ramp now offers to other companies.<sup><a href="#note-26">26</a></sup>
+- Fast-moving orgs like Ramp seem to have completed Shift 1 internally far ahead of most orgs and are already packaging turnkey products like Ramp Glass, an AI workspace Ramp now offers to other companies.<sup><a href="#note-27">27</a></sup>
   - Still, turnkey products may not transfer cleanly to every org, because building context and evals firsthand may be what actually teaches orgs to use AI effectively.
   - We will learn a lot watching how such products evolve.
 
@@ -212,11 +217,14 @@ description: "If agents do almost all engineering and knowledge work better than
      - With so many experiments running, orgs will once again struggle to reach consensus on what is true, because different agents can reach conflicting conclusions from the same data.
      - **How can orgs decide which agent conclusions to trust?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop runtime "what-if" sensitivity checks to test whether a conclusion is steady/consistent across small variations (such as shifting date windows or metric filters)—raising confidence when variations agree and flagging wild swings automatically.
+       - <span class="tag tag-idea">Solution idea</span> Another solution idea is to keep a set of “verified” analyses that agents can check intermediate numbers against when doing new analyses. This is how humans build trust in numbers, too. (h/t Hamel Husain)
        - Any solution here can probably live in the agent harness.
   4. **Present agent work so humans can review and trust it:** Agents do not need visual dashboards (agents can query raw tables and materialized views directly), yet humans still need to review what agents did.
      - Dumping long reasoning reports or flooded dashboards forces people into slow, exhausting review with no quick way to spot what matters or looks off.
      - **How should agents summarize massive amounts of analysis for humans?**
        - <span class="tag tag-idea">Solution idea</span> We need to study how humans skim and verify large volumes of AI-generated analysis (building on [Five Principles for Generating Readable AI Text in Bulk](https://fsdatalab.github.io/blog/agent-text-at-scale/)) and encode the findings into reporting guidelines for agents.
+       - Having people read AI-written analysis, especially prose, is probably the wrong answer. Operators are used to scanning large numbers of graphs and have a "fingertip feel" (h/t Hamilton Ulmer) for the business.
+     - **What replaces dashboards as the place where humans make decisions?** Shift 1 reports and apps still answer one question at a time. Decision tools may need to change shape as agents and people work, and nobody knows what they will look like yet.
 
 #### Ultra-High-Throughput Infrastructure
 
@@ -251,7 +259,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 
   - **Building the new stack with AI agents:** Orgs will likely rely heavily on AI agents to build and optimize the infrastructure above, accelerating development far beyond the pace of past software eras.
-  - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-27">27</a></sup>
+  - Related: see this Berkeley vision (led by my PhD advisor Aditya Parameswaran) for other interesting ideas of how agents will change data systems.<sup><a href="#note-28">28</a></sup>
 
 #### Governance for Autonomous Agent Teams
 
@@ -262,7 +270,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - Agents also read unstructured files (such as S3 docs or sales calls), where useful product feedback often sits alongside PII or confidential terms.
        - <span class="tag tag-idea">Solution idea</span> We need to develop automated filters to strip PII and confidential terms from unstructured files before an agent reads them.
        - <span class="tag tag-idea">Solution idea</span> An alternative, much easier solution is to skip the filters. Orgs strip PII because human analysts see the data. If agents do all of the analysis and the model provider stores nothing (ZDR, or zero data retention), no human ever sees the PII. However, agents would then have permissions humans don't, which might make some orgs uncomfortable.
-  2. **Governing writes (actions in the world):** Human or LLM approval on every action slows orgs down (echoing Benn Stancil's _Go crazy, folks, go crazy_), yet unchecked agents risk legal or financial harm.<sup><a href="#note-28">28</a></sup>
+  2. **Governing writes (actions in the world):** Human or LLM approval on every action slows orgs down (echoing Benn Stancil's _Go crazy, folks, go crazy_), yet unchecked agents risk legal or financial harm.<sup><a href="#note-29">29</a></sup>
      - **How can orgs govern agent actions without slowing down?**
        - <span class="tag tag-idea">Solution idea</span> We need to develop new frameworks for matching oversight to an action's reversibility and worst-case impact (users or dollars affected); e.g., a "risk-based" permissioning system.
        - <span class="tag tag-example">Example</span> Launching a low-budget GTM ad is a low-stakes action and should ship automatically after fast legal and brand checks; changing enterprise pricing is high-stakes and should require human sign-off.
@@ -305,6 +313,7 @@ description: "If agents do almost all engineering and knowledge work better than
   1. **Capturing intent**
      - Humans will prefer to state goals and taste in natural language and change them often, even daily.
      - However, agents need intent precise enough to act on (e.g., in a formal spec).
+     - <span class="tag tag-idea">Solution idea</span> One idea is an LLM-based translation layer: humans state intent in natural language, and the layer asks clarifying questions to firm it up into a spec (h/t Bryan Bischof).
   2. **Reconciling intent across people and teams**
      - Consensus becomes the bottleneck once again, but now over goals rather than metric definitions or conclusions.
      - Different teams hold competing priorities (such as Growth pushing for signups while Finance protects margin), and even one person can state a new goal contradicting an older one.
@@ -315,7 +324,7 @@ description: "If agents do almost all engineering and knowledge work better than
      - Some intent is easy to check (for example, "do not mention competitors by name"), while other intent needs interpretation (for example, "technical tone, no clickbait").
      - Orgs will therefore need automated checks aligned with human judgment.
   4. **Evolving intent over time**
-     - Intent cannot stay static, because of emergent misalignment and _criteria drift_ (humans revising old preferences after seeing concrete agent decisions or changes in the world).<sup><a href="#note-29">29</a></sup>
+     - Intent cannot stay static, because of emergent misalignment and _criteria drift_ (humans revising old preferences after seeing concrete agent decisions or changes in the world).<sup><a href="#note-30">30</a></sup>
      - Humans refine intent after seeing concrete examples, yet the examples sit buried in production traces humans will probably not read.
      - Orgs will need ways to surface the examples most likely to make humans refine intent.
 
@@ -325,6 +334,7 @@ description: "If agents do almost all engineering and knowledge work better than
   - Pure execution skill matters less for us as individuals once agents can build almost anything.
   - What sets us apart are our human stories and motivations, bringing outside context and caring deeply enough to push a non-obvious direction.
 - **Where will original human ideas come from?** Humans who spend all day chatting with AI agents (or engaging with AI agents on social media) will stop generating fresh, out-of-distribution ideas—collapsing human thinking onto the same distribution as the models. Orgs will need to cultivate diverse, original human ideas to complement what agents propose.
+  - Craft might matter for developing taste: people may only learn what good looks like by working with data by hand. If humans stop working with data directly, taste will likely change.
   - Orgs will need to actively encourage offline, AI-free experiences: reading books, traveling, meeting new people, and deep thinking without an AI.
   - Radical new work cadences are not far-fetched—such as mini-sabbaticals or "six months on, six months off" rotations, where returning employees bring fresh perspectives and regroup with different teammates each cycle.
   - Freer movement of people across academia and different industries—not just inside one org—gives orgs a steady supply of outside context.
@@ -339,7 +349,7 @@ description: "If agents do almost all engineering and knowledge work better than
 
 ## Acknowledgements
 
-Thank you to Bryan Bischof, Hamel Husain, and many other folks across academia and industry I've had the privilege of interacting with over the last year.
+Thank you to Bryan Bischof, Hamel Husain, Hamilton Ulmer, and many other folks across academia and industry I've had the privilege of interacting with over the last year.
 
 ## Notes
 
@@ -393,10 +403,12 @@ Thank you to Bryan Bischof, Hamel Husain, and many other folks across academia a
 
 <span id="note-25"><strong>25.</strong></span> Vasiya Krishnan and Jiaxun Wu. [Conversational analytics in BigQuery brings trusted agentic reasoning to everyone](https://cloud.google.com/blog/products/data-analytics/conversational-analytics-in-bigquery-now-ga). Google Cloud, June 30, 2026.
 
-<span id="note-26"><strong>26.</strong></span> Eric Glyman. [Introducing Glass: Learn things once](https://ramp.com/blog/introducing-glass). Ramp, October 13, 2026.
+<span id="note-26"><strong>26.</strong></span> Jordan Tigani. [Duck, Dive, and Answer](https://motherduck.com/blog/duck-dive-and-answer/). MotherDuck blog, February 19, 2026.
 
-<span id="note-27"><strong>27.</strong></span> Aditya G. Parameswaran, Shubham Agarwal, Kerem Akillioglu, Shreya Shankar, Sepanta Zeighami, Rishabh Iyer, Matei Zaharia, Alvin Cheung, Natacha Crooks, Joseph Gonzalez, Joseph Hellerstein, and Ion Stoica. [Intelligence is Free, Now What? Data Systems for, of, and by Agents](https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what/). BAIR Blog, July 7, 2026.
+<span id="note-27"><strong>27.</strong></span> Eric Glyman. [Introducing Glass: Learn things once](https://ramp.com/blog/introducing-glass). Ramp, October 13, 2026.
 
-<span id="note-28"><strong>28.</strong></span> Benn Stancil. [Go crazy, folks, go crazy](https://benn.substack.com/p/go-crazy-folks-go-crazy). February 13, 2026. The post argues that _“the right way and winning way aren’t necessarily the same thing.”_
+<span id="note-28"><strong>28.</strong></span> Aditya G. Parameswaran, Shubham Agarwal, Kerem Akillioglu, Shreya Shankar, Sepanta Zeighami, Rishabh Iyer, Matei Zaharia, Alvin Cheung, Natacha Crooks, Joseph Gonzalez, Joseph Hellerstein, and Ion Stoica. [Intelligence is Free, Now What? Data Systems for, of, and by Agents](https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what/). BAIR Blog, July 7, 2026.
 
-<span id="note-29"><strong>29.</strong></span> Shreya Shankar, J.D. Zamfirescu-Pereira, Björn Hartmann, Aditya G. Parameswaran, and Ian Arawjo. [Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences](https://doi.org/10.1145/3654777.3676450). In *UIST 2024*.
+<span id="note-29"><strong>29.</strong></span> Benn Stancil. [Go crazy, folks, go crazy](https://benn.substack.com/p/go-crazy-folks-go-crazy). February 13, 2026. The post argues that _“the right way and winning way aren’t necessarily the same thing.”_
+
+<span id="note-30"><strong>30.</strong></span> Shreya Shankar, J.D. Zamfirescu-Pereira, Björn Hartmann, Aditya G. Parameswaran, and Ian Arawjo. [Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences](https://doi.org/10.1145/3654777.3676450). In *UIST 2024*.
