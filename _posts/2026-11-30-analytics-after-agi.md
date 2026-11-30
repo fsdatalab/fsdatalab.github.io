@@ -191,7 +191,9 @@ description: "If agents do almost all engineering and knowledge work better than
 
 ### The Lead-Up & The Shift
 
-- **What triggers Shift 2?** Thanks to their evals, orgs now trust their Shift 1 agents—producing dozens of accurate charts and analyses overnight—yet _human attention_ becomes the bottleneck again as people drown in dashboards and manually act on every insight.
+- **What triggers Shift 2?** Shift 1 agents mostly work in "push" mode: a person prompts an agent with a question and reviews the answer. Push mode works well thanks to evals, and its success emboldens orgs to let agents run on their own.
+  - Autonomous agents work in "pull" mode: agents produce dozens of charts and analyses overnight and leave the insights for people to pull later (h/t Hamilton Ulmer for this push v pull framing).
+  - Pulled insights are far more error-prone, and _human attention_ becomes the bottleneck again as people drown in dashboards and manually act on every insight.
   - Moreover, agents by this point are running most of an org's day-to-day workflows, so agent _traces_ (i.e., records of agent reasoning and queries, including human overrides) accumulate into some of the most valuable business data an org owns.
 - **The Shift:** Human teams hand agent teams higher-level questions, and the agents make the decisions. Agents enumerate hypotheses, run parallel experiments (such as A/B tests and GTM campaigns), observe live outcomes, and learn over time.
   - Moving from Shift 1 to Shift 2 breaks old assumptions—and opens new "greenfield" design frontiers, which the next sections cover one by one.
