@@ -11,6 +11,7 @@
   --faint: #666;
   --border: #f0f0f0;
   --bg: #fff;
+  --text-size: 0.9375rem;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -50,7 +51,7 @@ a:hover { opacity: 0.75; }
 .nav-brand span {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--heading);
   white-space: nowrap;
 }
@@ -86,7 +87,7 @@ a:hover { opacity: 0.75; }
 /* ── prose ─────────────────────────────────────────── */
 .prose p {
   font-family: var(--body);
-  font-size: 0.875rem;
+  font-size: var(--text-size);
   line-height: 1.65;
   color: var(--text);
   margin-bottom: 1rem;
@@ -119,7 +120,7 @@ a:hover { opacity: 0.75; }
 }
 .prose ul, .prose ol {
   margin: 0 0 1rem 1.25rem;
-  font-size: 0.875rem;
+  font-size: var(--text-size);
   line-height: 1.65;
 }
 .prose li { margin-bottom: 0.25rem; }
@@ -129,7 +130,7 @@ a:hover { opacity: 0.75; }
   list-style: none;
   margin-left: 0 !important;
   padding-left: 1.25rem;
-  font-size: 1rem;
+  font-size: var(--text-size);
   line-height: 1.65;
   margin-bottom: 1.5rem;
 }
@@ -194,7 +195,7 @@ a:hover { opacity: 0.75; }
 /* ── intro (home page) ────────────────────────────── */
 .intro {
   font-family: var(--body);
-  font-size: 1rem;
+  font-size: var(--text-size);
   line-height: 1.65;
   color: #333;
   margin-bottom: 1rem;
@@ -303,7 +304,7 @@ a:hover { opacity: 0.75; }
   border-radius: 6px;
   padding: 0.875rem 1rem;
   margin: 0 0 1.5rem;
-  font-size: 1rem;
+  font-size: var(--text-size);
   line-height: 1.65;
 }
 .prose .subscribe { margin: 2.5rem 0 0; }
@@ -1316,7 +1317,7 @@ a:hover { opacity: 0.75; }
 .prose.outline-post ol {
   margin: 0 0 1.5rem;
   padding-left: 1.125rem;
-  font-size: 0.875rem;
+  font-size: var(--text-size);
   line-height: 1.7;
   list-style: disc;
 }
