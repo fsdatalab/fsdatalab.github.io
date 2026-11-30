@@ -364,7 +364,9 @@ description: "If agents do almost all engineering and knowledge work better than
 
 A huge, HUGE thank you to Hamilton Ulmer, Bryan Bischof, and Hamel Husain for deeply engaging on drafts and inspiring new intellectual debates.
 
-An additional thank you goes to the many other brilliant human beings I've had the privilege of interacting with over the last year, across academia (via defending my PhD thesis and interviewing on the computer science faculty job market in the US) and industry (via teaching the AI Evals Course to ~5k AI engineers and PMs, and more recently, working in the "data business" for agent post-training). These views are mine and not any of my past, current, or future employers'.
+An additional thank you goes to the many other brilliant human beings I've had the privilege of interacting with over the last year, across academia (via defending my PhD thesis and interviewing on the computer science faculty job market in the US) and industry (via teaching the AI Evals Course to ~5k AI engineers and PMs, and more recently, working in the "data business" for agent post-training).
+
+These views are mine and not any of my past, current, or future employers'.
 
 ## Notes
 
