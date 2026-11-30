@@ -108,7 +108,7 @@ description: "If agents do almost all engineering and knowledge work better than
 - In successful orgs, everyone will be able to "do analytics." Fewer decisions will be vibes-based; more decisions will be data-driven.
   - **Agents will clearly raise the floor:** anyone can get a reliable answer to a data question. **Will agents raise the ceiling as well, and how?**
   - It is unclear whether, post-AGI, everyone will do analytics equally well, or whether orgs will still deem some humans "experts" at the dark and mystical art of data analytics.<sup><a href="#note-6">6</a></sup>
-  - I suspect a hierarchy of excellence will remain, because good decisions are relative: when every org has the same agents, the best decisions are the ones that beat what everyone else's agents find.
+  - I suspect a hierarchy of excellence in data-driven decision-making will remain, because good decisions are relative: when every org has the same agents, the best decisions are the ones that beat what everyone else's agents find.
   - Shifts 1 and 2 mostly describe floor-raising work (e.g., context layers, evals, and governance make every answer more trustworthy). Shift 3 is more about raising the ceiling, through original human ideas.
 
 ## Shift 1: Agents Do the Analyst's Work
