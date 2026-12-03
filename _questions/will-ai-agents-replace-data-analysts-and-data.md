@@ -6,4 +6,6 @@ description: "Agents will take over the work, one level at a time, but not the n
 sources:
   - title: "What Happens to Data Analytics After AGI?"
     url: https://fsdatalab.github.io/blog/analytics-after-agi/
+asked:
+  - https://news.ycombinator.com/item?id=47645141
 ---

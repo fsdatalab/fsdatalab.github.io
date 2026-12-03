@@ -8,4 +8,6 @@ sources:
     url: https://fsdatalab.github.io/blog/analytics-after-agi/
   - title: "Context belongs in the warehouse (MotherDuck)"
     url: https://motherduck.com/blog/context-belongs-in-the-warehouse/
+asked:
+  - https://community.databricks.com/t5/data-engineering/context-engineering-for-genie/td-p/164453
 ---

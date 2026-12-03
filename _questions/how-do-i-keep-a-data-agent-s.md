@@ -10,4 +10,7 @@ sources:
     url: https://hex.tech/blog/knowledge-engine/
   - title: "Inside OpenAI's in-house data agent"
     url: https://openai.com/index/inside-our-in-house-data-agent/
+asked:
+  - https://community.databricks.com/t5/generative-ai/genie-ontology-is-here-but-who-owns-the-business-definitions/m-p/177418
+  - https://community.databricks.com/t5/data-engineering/critical-genie-agents-issue-catalog-rename-causes-tables-and/td-p/164235
 ---

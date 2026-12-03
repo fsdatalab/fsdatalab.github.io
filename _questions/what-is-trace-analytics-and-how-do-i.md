@@ -10,4 +10,7 @@ sources:
     url: https://docs.transluce.org/
   - title: "TracePress"
     url: https://pypi.org/project/tracepress/
+asked:
+  - https://news.ycombinator.com/item?id=46305665
+  - https://news.ycombinator.com/item?id=50153451
 ---

@@ -10,4 +10,7 @@ sources:
     url: https://docs.databricks.com/aws/en/agents/custom-agents/agent-authentication
   - title: "Horizon Context (Snowflake)"
     url: https://docs.snowflake.com/en/user-guide/snowflake-horizon/horizon-context
+asked:
+  - https://community.databricks.com/t5/generative-ai/rls-in-genie-space/td-p/135198
+  - https://community.databricks.com/t5/generative-ai/using-genie-conversational-api-with-external-users-and-data/td-p/134463
 ---

@@ -9,4 +9,7 @@ sources:
     url: https://fsdatalab.github.io/blog/analytics-after-agi/
   - title: "Introducing Evals (Hex)"
     url: https://hex.tech/blog/evals/
+asked:
+  - https://community.databricks.com/t5/generative-ai/what-is-the-most-effective-way-to-evaluate-genie-agents-genie/td-p/170709
+  - https://community.databricks.com/t5/generative-ai/how-do-you-regression-test-a-genie-space-or-agent-when-a-table/m-p/172175
 ---
