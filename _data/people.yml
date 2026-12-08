@@ -12,6 +12,12 @@ sections:
       - name: Arnav Dhariya
         url: https://arnavdhariya.github.io/
         photo: /assets/people/arnav-dhariya.jpg
+      - name: Jianhong Shi
+        url: https://www.linkedin.com/in/jianhong-shi/
+        photo: /assets/people/jianhong-shi.jpg
+      - name: Grace Zheng
+        url: https://www.linkedin.com/in/grace--zheng/
+        photo: /assets/people/grace-zheng.jpg
 
   - title: Faculty
     members:
