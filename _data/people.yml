@@ -1,0 +1,30 @@
+sections:
+  - title: PhDs and Postdocs
+    placeholders:
+      - text: "This could be you!"
+        url: /join/
+    members: []
+
+  - title: Undergrads and MS
+    members:
+      - name: Arnav Dhariya
+        url: https://arnavdhariya.github.io/
+        photo: /assets/people/arnav-dhariya.jpg
+      - name: Yueqi Ren
+        url: https://www.linkedin.com/in/yqr/
+        photo: /assets/people/yueqi-ren.jpg
+      - name: Jianhong Shi
+        url: https://www.linkedin.com/in/jianhong-shi/
+        photo: /assets/people/jianhong-shi.jpg
+      - name: Danny Tang
+        url: https://danny-tang.com/
+        photo: /assets/people/danny-tang.jpg
+      - name: Grace Zheng
+        url: https://www.linkedin.com/in/grace--zheng/
+        photo: /assets/people/grace-zheng.jpg
+
+  - title: Faculty
+    members:
+      - name: Shreya Shankar
+        url: https://www.sh-reya.com/
+        photo: /assets/people/shreya-shankar.jpg
