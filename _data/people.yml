@@ -3,14 +3,6 @@ sections:
     placeholders:
       - text: "This could be you!"
         url: /join/
-      - text: "This could be you!"
-        url: /join/
-      - text: "This could be you!"
-        url: /join/
-      - text: "This could be you!"
-        url: /join/
-      - text: "This could be you!"
-        url: /join/
     members: []
 
   - title: Undergrads and MS
