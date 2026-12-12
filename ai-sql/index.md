@@ -32,6 +32,8 @@ open-source inference engine for AI functions in SQL. Quail plans the query
 and the LLM inference together, on open-weight models. Across 29
 [QUAIL-B](https://github.com/fsdatalab/quail-bench) queries, it is 1.84x
 faster on average than well-tuned vLLM baselines.
+Shreya Shankar explains why high-throughput AI-SQL and trace analytics matter
+for the [future of data analytics]({{ '/blog/analytics-after-agi/' | relative_url }}).
 
 ## Posts
 

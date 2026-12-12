@@ -6,6 +6,8 @@ description: "Not yet, once the data is spread across systems and messy. Our DAB
 sources:
   - title: "Can AI Agents Answer Your Data Questions? A Benchmark for Data Agents (Preprint)"
     url: https://arxiv.org/abs/2603.20576
+  - title: "What Happens to Data Analytics After AGI?"
+    url: https://fsdatalab.github.io/blog/analytics-after-agi/
 asked:
   - https://news.ycombinator.com/item?id=43015167
   - https://reddit.com/r/LLMDevs/comments/1tticiz/data_accuracy_in_natural_language_to_sql_systems/

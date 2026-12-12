@@ -6,6 +6,8 @@ description: "Likely yes, because agents query far more often and far more specu
 sources:
   - title: "Supporting Our AI Overlords: Redesigning Data Systems to be Agent-First (CIDR 2026)"
     url: https://arxiv.org/abs/2509.00997
+  - title: "What Happens to Data Analytics After AGI?"
+    url: https://fsdatalab.github.io/blog/analytics-after-agi/
 asked:
   - https://news.ycombinator.com/item?id=47678048
   - https://news.ycombinator.com/item?id=48748977
