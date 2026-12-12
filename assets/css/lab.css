@@ -289,6 +289,13 @@ a:hover { opacity: 0.75; }
   line-height: 1.25;
   margin: 1.75rem 0 0.5rem;
 }
+.post-header .post-subtitle {
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
 .post-header .post-meta {
   margin-top: 0;
   font-size: 0.875rem;

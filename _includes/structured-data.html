@@ -7,18 +7,33 @@
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": {{ page.title | jsonify }},
+  {%- if page.seo_title %}
+  "alternativeHeadline": {{ page.seo_title | jsonify }},
+  {%- endif %}
   {%- if page.description %}
   "description": {{ page.description | jsonify }},
   {%- endif %}
   "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
   "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
   "url": {{ page_url | jsonify }},
-  "mainEntityOfPage": {{ page_url | jsonify }},
+  "mainEntityOfPage": {"@type": "WebPage", "@id": {{ page_url | jsonify }}},
   {%- if page.image.path %}
   "image": {{ page.image.path | absolute_url | jsonify }},
   {%- endif %}
+  {%- if page.keywords %}
+  "keywords": {{ page.keywords | jsonify }},
+  {%- endif %}
   "author": {% include author-json.html authors=page.authors %},
-  "publisher": {"@id": {{ org_id | jsonify }}},
+  "publisher": {
+    "@type": "Organization",
+    "@id": {{ org_id | jsonify }},
+    "name": {{ site.title | jsonify }},
+    "url": {{ site.url | jsonify }},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ "/assets/logo.png" | absolute_url | jsonify }}
+    }
+  },
   "isPartOf": {"@id": {{ site_id | jsonify }}}
 }
 {%- elsif page.url == "/" %}
@@ -92,9 +107,18 @@
   "headline": {{ page.title | jsonify }},
   "description": {{ page.description | jsonify }},
   "url": {{ page_url | jsonify }},
-  "mainEntityOfPage": {{ page_url | jsonify }},
+  "mainEntityOfPage": {"@type": "WebPage", "@id": {{ page_url | jsonify }}},
   "author": {"@id": {{ org_id | jsonify }}},
-  "publisher": {"@id": {{ org_id | jsonify }}},
+  "publisher": {
+    "@type": "Organization",
+    "@id": {{ org_id | jsonify }},
+    "name": {{ site.title | jsonify }},
+    "url": {{ site.url | jsonify }},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ "/assets/logo.png" | absolute_url | jsonify }}
+    }
+  },
   "isPartOf": {"@id": {{ site_id | jsonify }}}
 }
 {%- else %}
