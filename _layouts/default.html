@@ -12,7 +12,25 @@
     JSON-LD is dropped here and structured-data.html writes its own.
   {%- endcomment -%}
   {%- capture seo_tags %}{% seo %}{% endcapture -%}
-  {{ seo_tags | split: '<script type="application/ld+json">' | first }}
+  {%- assign seo_head = seo_tags | split: '<script type="application/ld+json">' | first -%}
+  {%- if page.seo_title %}
+    {%- assign title_esc = page.title | escape_once -%}
+    {%- assign seo_title_esc = page.seo_title | escape_once -%}
+    {%- assign old_title_tag = '<title>' | append: title_esc -%}
+    {%- assign new_title_tag = '<title>' | append: seo_title_esc -%}
+    {%- assign old_og_title = 'og:title" content="' | append: title_esc | append: '"' -%}
+    {%- assign new_og_title = 'og:title" content="' | append: seo_title_esc | append: '"' -%}
+    {%- assign old_tw_title = 'twitter:title" content="' | append: title_esc | append: '"' -%}
+    {%- assign new_tw_title = 'twitter:title" content="' | append: seo_title_esc | append: '"' -%}
+    {%- assign seo_head = seo_head | replace: old_title_tag, new_title_tag | replace: old_og_title, new_og_title | replace: old_tw_title, new_tw_title -%}
+  {%- endif -%}
+  {{ seo_head }}
+  {%- unless seo_head contains 'twitter:description' %}
+  {%- assign meta_description = page.description | default: site.description %}
+  {%- if meta_description %}
+  <meta name="twitter:description" content="{{ meta_description | strip_html | normalize_whitespace | escape_once }}" />
+  {%- endif %}
+  {%- endunless %}
   {% include structured-data.html %}
   {%- if page.layout == "post" %}
   {% include citation-meta.html %}
