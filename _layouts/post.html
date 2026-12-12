@@ -5,7 +5,6 @@ layout: default
   <a href="{{ '/blog/' | relative_url }}" class="back-link">Back to blog</a>
   <div class="post-header">
     <h1>{{ page.title }}</h1>
-    {% if page.subtitle %}<p class="post-subtitle">{{ page.subtitle }}</p>{% endif %}
     <div class="post-meta">
       <div>{{ page.date | date: "%b %-d, %Y" }}</div>
       {% if page.authors %}<div class="post-authors">{% include author-names.html authors=page.authors %}</div>{% endif %}

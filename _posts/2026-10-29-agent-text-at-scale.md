@@ -144,8 +144,6 @@ Many dashboards exist to surface one kind of information, e.g., what customers d
 
 In this post, we discussed five principles for making lots of AI-generated text easy to read. While we only discussed simple dashboard-like examples, we believe these principles apply to _any_ artifact or product that AI generates, e.g., websites. So please, feed this checklist into your coding agents, or make a skill out of it, so your AI-generated texts are easy for humans to read. Page by page, let's move towards a world free of slop.
 
-[What Happens to Data Analytics After AGI?]({{ '/blog/analytics-after-agi/' | relative_url }}) explains how readable summaries fit into the future of data analytics.
-
 ## Notes
 
 <span id="note-1"><strong>1.</strong></span> Thomas G. Bever. The Cognitive Basis for Linguistic Structures. In J. R. Hayes, editor, *Cognition and the Development of Language*, pages 279–362. Wiley, New York, 1970. Bever describes the strategy as reading a noun, a verb, and a noun as the actor, the action, and the object of the action.

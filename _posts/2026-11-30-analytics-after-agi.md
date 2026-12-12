@@ -2,7 +2,6 @@
 layout: post
 title: "What Happens to Data Analytics After AGI?"
 seo_title: "The Future of Data Analytics After AGI"
-subtitle: "Three left shifts define the future of data analytics: agents execute, agents decide, and agents direct."
 date: 2026-11-30
 last_modified_at: 2026-12-12
 authors:
@@ -23,7 +22,7 @@ image:
   width: 2400
   height: 1260
   alt: "What Happens to Data Analytics After AGI?: a figure of three left shifts, where agents take on one more level of responsibility at a time, from executing analysis to directing the questions."
-description: "AI agents change the future of data analytics after AGI in three left shifts—agents execute, decide, and direct—across trust, data systems, and governance."
+description: "AI agents change the future of data analytics after AGI: agents execute, decide, and direct, raising new problems in trust, data systems, and governance."
 ---
 
 <nav class="post-toc" aria-label="Table of contents">
