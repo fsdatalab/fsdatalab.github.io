@@ -53,6 +53,8 @@ and structure.
 [Five Principles for Generating Readable AI Text in Bulk]({{ '/blog/agent-text-at-scale/' | relative_url }})
 draws on reading research for rules such as starting each item with its
 subject or verb.
+Shreya Shankar maps how human-agent interfaces, review workflows, and trust
+shape the [future of data analytics]({{ '/blog/analytics-after-agi/' | relative_url }}).
 
 ## Questions
 

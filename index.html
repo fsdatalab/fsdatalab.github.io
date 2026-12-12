@@ -33,6 +33,7 @@ title: Full Stack Data Lab
       <div>{{ post.date | date: "%b %-d, %Y" }}</div>
       {% if post.authors %}<div>{% include author-names.html authors=post.authors %}</div>{% endif %}
     </div>
+    {% if post.description %}<div class="post-description">{{ post.description }}</div>{% endif %}
   </a>
   {% endfor %}
   {% else %}

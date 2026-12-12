@@ -38,6 +38,9 @@ evals in [AI Evals: Everything You Need to Know](https://hamel.dev/blog/posts/ev
   how evals, monitoring, and prompt changes fit into one loop.
 - [What We've Learned From a Year of Building with LLMs](https://applied-llms.org):
   practical advice on LLM judges, such as pairwise comparisons.
+- [What Happens to Data Analytics After AGI?]({{ '/blog/analytics-after-agi/' | relative_url }}):
+  examines how evals, context-layer tests, and runtime checks shape the future
+  of data analytics.
 
 ## Questions
 
