@@ -26,7 +26,7 @@ Start with [Working with us]({{ '/working-with-us/' | relative_url }}) if you wo
 
 Shreya Shankar leads the lab. Shreya joins CMU's [Computer Science Department (CSD)](https://csd.cmu.edu) as an Assistant Professor in Fall 2027, with a courtesy appointment in the [Human-Computer Interaction Institute (HCII)](https://www.hcii.cmu.edu). She is part of the [CMU Database Group](https://db.cs.cmu.edu) and did her PhD in EECS at UC Berkeley.
 
-We build next-generation systems for data analysis, business intelligence (BI), and knowledge work. We take a user-centered and full-stack approach, so we talk to people and build open-source data systems and user interfaces. Our projects are:
+We build systems for next-generation data analysis, business intelligence (BI), and knowledge work. We take a user-centered and full-stack approach, so we talk to people and build open-source data systems and user interfaces. Our projects are:
 
 - [DocETL](https://docetl.org), an agentic map-reduce system for processing large unstructured datasets with LLMs. DocETL is a UC Berkeley [EPIC Data Lab](https://epic.berkeley.edu) project, which we work on with our friends at EPIC.
 - [Quail](https://github.com/fsdatalab/quail), an execution engine for AI functions in SQL (and DocETL), with open source LLMs.
