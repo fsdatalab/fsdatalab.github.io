@@ -6,7 +6,7 @@ sitemap: false
 {%- assign listed_posts = site.posts | where_exp: "post", "post.unlisted != true" | where_exp: "post", "post.date <= site.time" -%}
 # {{ site.title }}
 
-> The Full Stack Data Lab is a computer science research lab at Carnegie Mellon University, led by Shreya Shankar. Shreya joins CMU as an Assistant Professor in the Computer Science Department (CSD) in Fall 2027, with a courtesy appointment in the Human-Computer Interaction Institute (HCII), and is part of the CMU Database Group. She did her PhD in EECS at UC Berkeley. The lab builds next-generation systems for data analysis, business intelligence, and knowledge work, and works across databases, HCI, and AI.
+> The Full Stack Data Lab is a computer science research lab at Carnegie Mellon University, led by Shreya Shankar. Shreya joins CMU as an Assistant Professor in the Computer Science Department (CSD) in Fall 2027, with a courtesy appointment in the Human-Computer Interaction Institute (HCII), and is part of the CMU Database Group. She did her PhD in EECS at UC Berkeley. The lab builds systems for next-generation data analysis, business intelligence, and knowledge work, and works across databases, HCI, and AI.
 
 Lab lead: [Shreya Shankar](https://www.sh-reya.com/). Code: [github.com/fsdatalab](https://github.com/fsdatalab).
 
