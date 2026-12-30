@@ -154,6 +154,46 @@
       return { proj, attn, mlp, lin, total: proj.t + attn.t + mlp.t + lin.t, passes: K };
     }
 
+    // Allocation-free total SoL time for a fixed order (used by allOrders).
+    function orderTotal(order, cfg) {
+      const N = cfg.N;
+      const p = cfg.qpre + cfg.len;
+      let expected = N;
+      let nTot = 0, ATot = 0, WTot = 0, RTot = 0, SWTot = 0, SRTot = 0;
+      for (let j = 0; j < order.length; j++) {
+        const f = order[j];
+        const q = f.q;
+        if (j === 0) {
+          const r = p + q;
+          const n = N * r;
+          nTot += n;
+          ATot += (N * r * (r + 1)) / 2;
+          WTot += n;
+          SWTot += N;
+        } else {
+          const n = expected * q;
+          nTot += n;
+          ATot += expected * (q * p + (q * (q + 1)) / 2);
+          WTot += n;
+          RTot += expected * p;
+          SRTot += expected;
+        }
+        expected *= f.s;
+      }
+      if (nTot <= 0) return 0;
+      const K = Math.ceil(nTot / CHUNK);
+      let projT = Math.max((2 * P_PROJ_ALL * nTot) / HW.pi8, (LLM.bw * P_PROJ_ALL * K) / HW.beta);
+      if (gdnSeparate) {
+        projT += Math.max((2 * P_GDN * nTot) / HW.pi16, (LLM.gdnBw * P_GDN * K) / HW.beta);
+      }
+      const mlpT = Math.max((2 * P_MLP * nTot) / HW.pi8, (LLM.bw * P_MLP * K) / HW.beta);
+      const attnT = Math.max((ATTN_FLOPS_PER_CMP * ATot) / HW.pi16, (B_KV * (WTot + RTot)) / HW.beta);
+      const linT = G
+        ? (GDN_FLOPS_PER_TOKEN * nTot) / HW.pi16 + (CONV_FLOPS_PER_TOKEN * nTot) / HW.pi32 + (B_STATE * (SWTot + SRTot)) / HW.beta
+        : 0;
+      return projT + attnT + mlpT + linT;
+    }
+
     // Per-document ask / scan cost used for ranking (Section 5.1): projections,
     // MLP, and linear-attention arithmetic at their compute time, attention at
     // max(compute, KV traffic), and a hybrid's state checkpoint at its memory
@@ -263,7 +303,20 @@
 
     // Exact SoL of every ordering (only sensible for a handful of filters).
     function allOrders(filters, cfg) {
-      return permutations(filters).map((order) => ({ order, total: evaluateOrder(order, cfg).total }));
+      const idxPerms = permIndices(filters.length);
+      const out = new Array(idxPerms.length);
+      const buf = new Array(filters.length);
+      for (let i = 0; i < idxPerms.length; i++) {
+        const idx = idxPerms[i];
+        const order = new Array(idx.length);
+        for (let k = 0; k < idx.length; k++) {
+          const item = filters[idx[k]];
+          order[k] = item;
+          buf[k] = item;
+        }
+        out[i] = { order, total: orderTotal(buf, cfg) };
+      }
+      return out;
     }
 
     return { LLM, P_PROJ, P_GDN, P_MLP, B_KV, B_STATE, CHUNK, stageTimes, docCosts, evaluateOrder, kvBatching, solve, allOrders };
@@ -295,6 +348,15 @@
     return { ranked, candidates, best };
   }
 
+  const PERM_INDEX_CACHE = {};
+  function permIndices(n) {
+    if (PERM_INDEX_CACHE[n]) return PERM_INDEX_CACHE[n];
+    const base = [];
+    for (let i = 0; i < n; i++) base.push(i);
+    PERM_INDEX_CACHE[n] = permutations(base);
+    return PERM_INDEX_CACHE[n];
+  }
+
   function permutations(items) {
     if (items.length <= 1) return [items.slice()];
     const out = [];
@@ -316,6 +378,7 @@
   // ── Playground UI ──────────────────────────────────────────────────────
   if (typeof document === 'undefined') return;
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const MAX_FILTERS = 8;
   const MAX_BRUTE_FORCE = 6; // 720 orderings
   // One accent per filter so a row can be followed into the optimal order.
@@ -337,7 +400,6 @@
     ['discusses the ending', '0.2273', '45'],
     ['mentions a positive aspect', '0.4856', '51'],
   ];
-  let instances = 0;
 
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -352,6 +414,8 @@
   const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
   const ordinal = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10] || 'th');
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const orderKey = (order) => order.map((f) => f.id).join('-');
+  const orderAttr = (order) => order.map((f) => f.id).join(',');
 
   function newFilter(state, name, s, q, custom) {
     const id = state.nextId++;
@@ -401,27 +465,58 @@
 
   const subtitle = (key) => esc(MODELS[key].label) + ' on H100, IMDB conjunction (Section 5)';
 
+  // Visuals sit above controls so mobile readers never reach over or obscure
+  // the chart and SoL estimates while adjusting filters.
   function skeleton(state) {
     return (
-      '<div class="pg-bar"><span class="pg-title">Filter Playground <span class="pg-sub">' + subtitle(state.model) + '</span></span>' +
-      '<div class="pg-bar-actions">' +
-      '<select class="pg-select" data-model aria-label="Model">' +
-      Object.keys(MODELS).map((k) => '<option value="' + k + '"' + (k === state.model ? ' selected' : '') + '>' + esc(MODELS[k].label) + (MODELS[k].hybrid ? ' (hybrid)' : '') + '</option>').join('') +
-      '</select>' +
-      '<button type="button" class="pg-btn" data-action="reset">Reset</button>' +
-      '<button type="button" class="pg-btn" data-action="shuffle">Shuffle</button>' +
-      '<button type="button" class="pg-btn pg-btn-primary" data-action="apply">Apply ordering rule</button></div></div>' +
+      '<div class="pg-bar"><span class="pg-title">Filter Playground <span class="pg-sub">' + subtitle(state.model) + '</span></span></div>' +
       '<div class="pg-body">' +
+      '<div class="pg-results">' +
+        '<div class="pg-error" data-out="err" hidden role="alert"></div>' +
+        '<div data-out="visuals">' +
+          '<div class="pg-label-row"><span class="pg-h">Ordering rule</span></div>' +
+          '<ol class="pg-chain pg-chain-stable" data-out="chain"></ol>' +
+          '<div class="pg-tiles">' +
+            '<div class="pg-tile pg-tile-main"><span class="pg-tile-label">SoL estimate, ordering rule</span><span class="pg-tile-value" data-out="opt"></span></div>' +
+            '<div class="pg-tile"><span class="pg-tile-label">SoL estimate, your order</span><span class="pg-tile-value" data-out="ent"></span>' +
+            '<span class="pg-verdict" data-out="verdict" aria-live="polite"></span></div>' +
+          '</div>' +
+          '<div class="pg-plot" data-out="plot-wrap">' +
+            '<div class="pg-plot-head"><span class="pg-h-small" data-out="plot-title"></span>' +
+            '<span class="pg-keys"><span><i class="pg-key pg-key-yours"></i>yours</span><span><i class="pg-key pg-key-rule"></i>rule</span>' +
+            '<span data-out="best-key" hidden><i class="pg-key pg-key-best"></i>best</span></span></div>' +
+            '<svg class="pg-plot-svg pg-plot-order" viewBox="0 0 640 88" role="group" aria-label="Latency of every ordering of the chain">' +
+              '<line x1="14" y1="60" x2="626" y2="60" class="pg-axis"/>' +
+              '<g data-out="dots"></g>' +
+              '<circle cx="-20" cy="-20" r="6.5" class="pg-dot-yours" aria-hidden="true" pointer-events="none"/>' +
+              '<text x="14" y="76" class="pg-axis-label" data-out="lo"></text>' +
+              '<text x="626" y="76" text-anchor="end" class="pg-axis-label" data-out="hi"></text>' +
+            '</svg>' +
+            '<div class="pg-plot-msg" data-out="plot-msg"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pg-controls-bar">' +
+        '<span class="pg-h">Your filter order</span>' +
+        '<div class="pg-bar-actions">' +
+          '<select class="pg-select" data-model aria-label="Model">' +
+          Object.keys(MODELS).map((k) => '<option value="' + k + '"' + (k === state.model ? ' selected' : '') + '>' + esc(MODELS[k].label) + (MODELS[k].hybrid ? ' (hybrid)' : '') + '</option>').join('') +
+          '</select>' +
+          '<button type="button" class="pg-btn" data-action="reset">Reset</button>' +
+          '<button type="button" class="pg-btn" data-action="shuffle">Shuffle</button>' +
+          '<button type="button" class="pg-btn pg-btn-primary" data-action="apply">Apply ordering rule</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pg-cols" aria-hidden="true"><span></span><span>Predicate</span><span>Selectivity <i>s</i></span><span><i>q</i><sub>i</sub></span><span>Docs</span><span></span></div>' +
+      '<ol class="pg-rows" aria-label="Filters in the order you entered them"></ol>' +
+      '<div class="pg-library"><span class="pg-h-small">Drag in</span><ul class="pg-presets">' + PRESETS.map(presetHTML).join('') + '</ul></div>' +
       '<div class="pg-workload">' +
       field('Documents <i>N</i>', 'min="1" data-global="N" value="' + esc(state.N) + '"') +
       field('Average doc length', 'min="1" data-global="len" value="' + esc(state.len) + '"') +
       field('Preamble <i>q</i><sub>pre</sub>', 'min="0" data-global="qpre" value="' + esc(state.qpre) + '"') +
       '</div>' +
-      '<div class="pg-label-row"><span class="pg-h">Your filter order</span></div>' +
-      '<div class="pg-cols" aria-hidden="true"><span></span><span>Predicate</span><span>Selectivity <i>s</i></span><span><i>q</i><sub>i</sub></span><span>Docs</span><span></span></div>' +
-      '<ol class="pg-rows" aria-label="Filters in the order you entered them"></ol>' +
-      '<div class="pg-library"><span class="pg-h-small">Drag in</span><ul class="pg-presets">' + PRESETS.map(presetHTML).join('') + '</ul></div>' +
-      '<div class="pg-results" aria-live="polite"></div></div>'
+      '<details class="pg-details" data-out="details"><summary>Show the math</summary><div data-out="math"></div></details>' +
+      '</div>'
     );
   }
 
@@ -443,13 +538,13 @@
     return { cfg, filters, errors };
   }
 
-  // Animate elements from their previous position to their new one (FLIP).
-  function flip(root, selector, key, mutate, duration) {
+  // Animate elements from their previous position to their new one (FLIP via Web Animations API).
+  function flip(rootEl, selector, key, mutate, duration) {
     const before = {};
-    root.querySelectorAll(selector).forEach((n) => (before[n.dataset[key]] = n.getBoundingClientRect()));
+    rootEl.querySelectorAll(selector).forEach((n) => (before[n.dataset[key]] = n.getBoundingClientRect()));
     mutate();
     if (reduceMotion()) return;
-    root.querySelectorAll(selector).forEach((n) => {
+    rootEl.querySelectorAll(selector).forEach((n) => {
       const b = before[n.dataset[key]];
       if (!b || !n.animate) return;
       const a = n.getBoundingClientRect();
@@ -460,78 +555,50 @@
     });
   }
 
-  // Count a number up or down to its new value.
-  function tween(node, from, to) {
-    if (reduceMotion() || from === undefined || Math.abs(from - to) < 1e-12) {
-      node.textContent = fmtTime(to);
-      return;
-    }
-    node.textContent = fmtTime(from);
-    // Frames are paused in background tabs, so always land on the final value.
-    setTimeout(() => {
-      if (node.isConnected) node.textContent = fmtTime(to);
-    }, 480);
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 420);
-      const e = 1 - Math.pow(1 - t, 3);
-      if (t < 1 && node.isConnected) {
-        node.textContent = fmtTime(from + (to - from) * e);
-        requestAnimationFrame(step);
-      } else if (node.isConnected) node.textContent = fmtTime(to);
-    };
-    requestAnimationFrame(step);
+  function dotLabel(item, tag) {
+    return item.order.map((f) => f.name).join(' → ') + ': ' + fmtTime(item.total) + (tag ? ' (' + tag + ')' : '') + ' (click to apply)';
   }
 
-  // Dot plot of the SoL of every ordering of the chain.
-  function orderingPlot(all, yoursKey, ruleKey) {
-    const W = 640, padL = 14, padR = 14, step = 9;
-    const totals = all.map((a) => a.total);
-    const lo = Math.min.apply(null, totals);
-    const hi = Math.max.apply(null, totals);
-    const span = hi - lo || 1;
-    const x = (v) => padL + ((v - lo) / span) * (W - padL - padR);
-    const lanes = [];
-    const placed = all
-      .map((a) => ({ a, cx: x(a.total) }))
-      .sort((p, q) => p.cx - q.cx)
-      .map((d) => {
-        let lane = lanes.findIndex((last) => d.cx - last >= 9);
-        if (lane === -1) lane = lanes.length;
-        lanes[lane] = d.cx;
-        return Object.assign(d, { lane });
-      });
-    const H = 16 + lanes.length * step + 30;
-    const axisY = H - 28;
-    const dots = placed.map((d) => Object.assign(d, { cy: axisY - 12 - d.lane * step }));
-    const key = (order) => order.map((f) => f.id).join('-');
-    const yours = dots.find((d) => key(d.a.order) === yoursKey);
-    const rule = dots.find((d) => key(d.a.order) === ruleKey);
-    const best = dots.slice().sort((p, q) => p.a.total - q.a.total)[0];
-    let svg = '<svg class="pg-plot-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Latency of every ordering of the chain">';
-    svg += '<line x1="' + padL + '" y1="' + axisY + '" x2="' + (W - padR) + '" y2="' + axisY + '" class="pg-axis"/>';
-    const orderAttr = (order) => order.map((f) => f.id).join(',');
-    const dotTitle = (d) => esc(d.a.order.map((f) => f.name).join(' → ')) + ': ' + fmtTime(d.a.total) + ' (click to apply)';
-    dots.forEach((d) => {
-      svg += '<circle cx="' + d.cx.toFixed(1) + '" cy="' + d.cy + '" r="3.4" class="pg-dot" tabindex="0" role="button" data-order="' + orderAttr(d.a.order) + '"><title>' + dotTitle(d) + '</title></circle>';
-    });
-    if (yours) svg += '<circle cx="' + yours.cx.toFixed(1) + '" cy="' + yours.cy + '" r="6.5" class="pg-dot-yours" tabindex="0" role="button" data-order="' + orderAttr(yours.a.order) + '"><title>' + dotTitle(yours) + '</title></circle>';
-    if (rule) svg += '<circle cx="' + rule.cx.toFixed(1) + '" cy="' + rule.cy + '" r="4.6" class="pg-dot-rule" tabindex="0" role="button" data-order="' + orderAttr(rule.a.order) + '"><title>' + dotTitle(rule) + '</title></circle>';
-    if (best && best !== rule) svg += '<circle cx="' + best.cx.toFixed(1) + '" cy="' + best.cy + '" r="4.6" class="pg-dot-best" tabindex="0" role="button" data-order="' + orderAttr(best.a.order) + '"><title>' + dotTitle(best) + '</title></circle>';
-    svg += '<text x="' + padL + '" y="' + (axisY + 16) + '" class="pg-axis-label">' + fmtTime(lo) + '</text>';
-    svg += '<text x="' + (W - padR) + '" y="' + (axisY + 16) + '" text-anchor="end" class="pg-axis-label">' + fmtTime(hi) + '</text>';
-    return svg + '</svg>';
+  function diamondPoints(cx, cy, r) {
+    return cx.toFixed(1) + ',' + (cy - r).toFixed(1) + ' ' +
+      (cx + r).toFixed(1) + ',' + cy.toFixed(1) + ' ' +
+      cx.toFixed(1) + ',' + (cy + r).toFixed(1) + ' ' +
+      (cx - r).toFixed(1) + ',' + cy.toFixed(1);
   }
 
   function mount(el) {
-    const uid = 'pg-filters-' + ++instances;
     const state = defaultState();
     el.innerHTML = skeleton(state);
+    const out = (k) => el.querySelector('[data-out="' + k + '"]');
     const rowsEl = el.querySelector('.pg-rows');
     const presetsEl = el.querySelector('.pg-presets');
-    const resultsEl = el.querySelector('.pg-results');
-    const lastValue = {};
+    const errEl = out('err');
+    const visualsEl = out('visuals');
+    const chainEl = out('chain');
+    const optEl = out('opt');
+    const entEl = out('ent');
+    const verdictEl = out('verdict');
+    const plotWrapEl = out('plot-wrap');
+    const plotTitleEl = out('plot-title');
+    const bestKeyEl = out('best-key');
+    const dotsGroup = out('dots');
+    const yoursRing = el.querySelector('.pg-dot-yours');
+    const loEl = out('lo');
+    const hiEl = out('hi');
+    const plotMsgEl = out('plot-msg');
+    const detailsEl = out('details');
+    const mathEl = out('math');
+
     let lastSol = null;
+    let lastCfg = null;
+    let lastCm = null;
+    let lastChipSig = '';
+    let mathDirty = true;
+    let plotItems = [];
+    let dotPool = [];
+    let dotRoles = [];
+    let bulkPath = null;
+    let bestPolygon = null;
 
     function renderRows() {
       const total = state.filters.length;
@@ -576,50 +643,13 @@
       );
     }
 
-    function resultsHTML(cfg, sol, cm) {
+    function renderMath() {
+      if (!lastSol || !lastCm) return;
+      const sol = lastSol;
+      const cm = lastCm;
       const hybrid = !!cm.LLM.hybrid;
       const m = sol.filters.length;
       const opt = sol.optimal;
-      const ent = sol.entered;
-      const same = sol.best.order.every((f, i) => f.index === i);
-      const gain = ent.total - opt.total;
-      const gainPct = ent.total > 0 ? (gain / ent.total) * 100 : 0;
-
-      const chips = sol.best.order
-        .map((f, j) => {
-          const moved = f.index !== j;
-          return (
-            '<li class="pg-chip' + (moved ? ' is-moved' : '') + '" data-chip="' + f.id + '" style="--c:' + f.color + '">' +
-            '<span class="pg-badge">' + (j + 1) + '</span><span class="pg-chip-name">' + esc(f.name) + '</span>' +
-            (moved ? '<span class="pg-chip-was">was ' + ordinal(f.index + 1) + '</span>' : '') + '</li>'
-          );
-        })
-        .join('');
-
-      const verdict = m === 1 ? 'Single filter'
-        : same ? 'Your order matches the ordering rule'
-        : Math.abs(gain) < 1e-12 ? 'Both orders have the same SoL estimate'
-        : gain > 0 ? 'The rule lowers the SoL estimate by ' + fmtTime(gain) + ' (' + gainPct.toFixed(2) + '%)'
-        : 'Your order has a lower SoL estimate by ' + fmtTime(-gain) + ' (' + (-gainPct).toFixed(2) + '%)';
-
-      let plot = '';
-      if (m > 1 && m <= MAX_BRUTE_FORCE) {
-        const all = cm.allOrders(sol.filters, cfg);
-        const rank = 1 + all.filter((a) => a.total < opt.total - 1e-12).length;
-        const bestTotal = Math.min.apply(null, all.map((a) => a.total));
-        const key = (order) => order.map((f) => f.id).join('-');
-        const msg =
-          rank === 1
-            ? 'The rule’s order is the fastest of all ' + fmtInt(all.length) + '.'
-            : 'The rule’s order ranks ' + ordinal(rank) + ' of ' + fmtInt(all.length) + '; the best is ' + (((opt.total - bestTotal) / opt.total) * 100).toFixed(2) + '% quicker.';
-        plot =
-          '<div class="pg-plot"><div class="pg-plot-head"><span class="pg-h-small">All ' + fmtInt(all.length) + ' orderings</span>' +
-          '<span class="pg-keys"><span><i class="pg-key pg-key-yours"></i>yours</span><span><i class="pg-key pg-key-rule"></i>rule</span>' +
-          (rank === 1 ? '' : '<span><i class="pg-key pg-key-best"></i>best</span>') + '</span></div>' +
-          orderingPlot(all, key(sol.filters), key(sol.best.order)) +
-          '<div class="pg-plot-msg">' + msg + '</div></div>';
-      }
-
       let math = '';
       if (m > 1) {
         const rankRows = sol.ranked
@@ -657,29 +687,233 @@
         '</tbody></table></div><div class="pg-note">The total applies the roofline to combined work, so it can be lower than the sum of stage times.</div>' +
         (hybrid ? '<div class="pg-note"><i>T</i><sub>proj</sub> includes the Gated DeltaNet projections; <i>T</i><sub>lin</sub> is the chunked delta rule, the short convolutions, and reading or writing each document’s state checkpoint (' + (cm.B_STATE / 1e6).toFixed(1) + ' MB).</div>' : '') +
         '<div class="pg-note">' + kvNote + '</div>';
-
-      return (
-        '<div class="pg-label-row"><span class="pg-h">Ordering rule</span></div>' +
-        '<ol class="pg-chain">' + chips + '</ol>' +
-        '<div class="pg-tiles">' +
-        '<div class="pg-tile pg-tile-main"><span class="pg-tile-label">SoL estimate, ordering rule</span><span class="pg-tile-value" data-count="opt"></span></div>' +
-        '<div class="pg-tile"><span class="pg-tile-label">SoL estimate, your order</span><span class="pg-tile-value" data-count="ent"></span>' +
-        '<span class="pg-verdict' + (!same && gain > 1e-12 ? ' is-gain' : '') + '">' + verdict + '</span></div>' +
-        '</div>' +
-        plot +
-        '<details class="pg-details"><summary>Show the math</summary>' + math + '</details>'
-      );
+      mathEl.innerHTML = math;
+      mathDirty = false;
     }
 
+    // Update the pooled SVG dot plot in place inside a fixed 640x88 viewBox
+    // so dragging sliders produces zero layout shift and stays under 60fps
+    // even with 6 filters (720 orderings) under 4x CPU throttling.
+    function updatePlot(all, yoursKey, ruleKey, optTotal) {
+      const W = 640, padL = 14, padR = 14, axisY = 60, maxStack = 44;
+      const n = all.length;
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const v = all[i].total;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+      const span = hi - lo || 1;
+      const scale = (W - padL - padR) / span;
+      const placed = new Array(n);
+      for (let i = 0; i < n; i++) {
+        placed[i] = { a: all[i], cx: padL + (all[i].total - lo) * scale, lane: 0 };
+      }
+      placed.sort((p, q) => p.cx - q.cx);
+      const lanes = [];
+      for (let i = 0; i < n; i++) {
+        const cx = placed[i].cx;
+        let lane = -1;
+        for (let l = 0; l < lanes.length; l++) {
+          if (cx - lanes[l] >= 9) { lane = l; break; }
+        }
+        if (lane === -1) lane = lanes.length;
+        lanes[lane] = cx;
+        placed[i].lane = lane;
+      }
+      const laneStep = lanes.length > 1 ? Math.min(9, maxStack / (lanes.length - 1)) : 9;
+
+      let yoursIdx = -1, ruleIdx = -1, bestIdx = 0;
+      let rank = 1;
+      for (let i = 0; i < n; i++) {
+        const item = placed[i].a;
+        const k = orderKey(item.order);
+        if (k === yoursKey) yoursIdx = i;
+        if (k === ruleKey) ruleIdx = i;
+        if (item.total < placed[bestIdx].a.total) bestIdx = i;
+        if (item.total < optTotal - 1e-12) rank++;
+      }
+      const showBest = bestIdx !== ruleIdx;
+      plotItems = placed;
+
+      // For large permutation counts (6 filters = 720 orderings), draw
+      // background dots in a single <path> so 4x-throttled SVG layout stays
+      // well within a 60fps frame budget, while keeping key orderings as
+      // individual focusable buttons and supporting click-to-apply anywhere.
+      const bulkMode = n > 120;
+      const poolSize = bulkMode ? 2 : n;
+      if (dotPool.length !== poolSize || (bulkMode ? !bulkPath : !!bulkPath)) {
+        dotsGroup.textContent = '';
+        dotPool = new Array(poolSize);
+        dotRoles = new Array(poolSize);
+        bulkPath = null;
+        const frag = document.createDocumentFragment();
+        if (bulkMode) {
+          bulkPath = document.createElementNS(SVG_NS, 'path');
+          bulkPath.setAttribute('class', 'pg-dot pg-dot-bulk');
+          frag.appendChild(bulkPath);
+        }
+        for (let i = 0; i < poolSize; i++) {
+          const c = document.createElementNS(SVG_NS, 'circle');
+          c.setAttribute('r', '3.4');
+          c.setAttribute('class', 'pg-dot');
+          c.setAttribute('tabindex', '0');
+          c.setAttribute('role', 'button');
+          c.dataset.dotIdx = String(i);
+          frag.appendChild(c);
+          dotPool[i] = c;
+          dotRoles[i] = 'dot';
+        }
+        bestPolygon = document.createElementNS(SVG_NS, 'polygon');
+        bestPolygon.setAttribute('class', 'pg-dot-best');
+        bestPolygon.setAttribute('tabindex', '0');
+        bestPolygon.setAttribute('role', 'button');
+        bestPolygon.style.display = 'none';
+        frag.appendChild(bestPolygon);
+        dotsGroup.appendChild(frag);
+      }
+
+      if (bulkMode) {
+        let pathD = '';
+        for (let i = 0; i < n; i++) {
+          const d = placed[i];
+          const cy = axisY - 12 - d.lane * laneStep;
+          d.cy = cy;
+          if (i === ruleIdx || (showBest && i === bestIdx) || i === yoursIdx) continue;
+          pathD += 'M' + (d.cx - 3.4).toFixed(1) + ',' + cy.toFixed(1) + 'a3.4,3.4 0 1,0 6.8,0a3.4,3.4 0 1,0 -6.8,0';
+        }
+        bulkPath.setAttribute('d', pathD);
+
+        const configureHighlight = (slot, idx, isRule, tag) => {
+          const c = dotPool[slot];
+          if (idx < 0) { c.style.display = 'none'; return; }
+          const d = placed[idx];
+          c.style.display = '';
+          c.dataset.dotIdx = String(idx);
+          c.setAttribute('cx', d.cx.toFixed(1));
+          c.setAttribute('cy', d.cy.toFixed(1));
+          c.setAttribute('r', isRule ? '4.6' : '3.4');
+          c.setAttribute('class', isRule ? 'pg-dot-rule' : 'pg-dot');
+          const lbl = dotLabel(d.a, tag);
+          c.setAttribute('aria-label', lbl);
+          let t = c.firstChild;
+          if (!t) { t = document.createElementNS(SVG_NS, 'title'); c.appendChild(t); }
+          t.textContent = lbl;
+        };
+
+        configureHighlight(0, yoursIdx !== ruleIdx && !(showBest && yoursIdx === bestIdx) ? yoursIdx : -1, false, 'your order');
+        configureHighlight(1, ruleIdx, true, ruleIdx === yoursIdx ? 'rule, your order' : 'rule');
+        if (showBest) {
+          const bd = placed[bestIdx];
+          bestPolygon.style.display = '';
+          bestPolygon.setAttribute('points', diamondPoints(bd.cx, bd.cy, 5.4));
+          bestPolygon.dataset.dotIdx = String(bestIdx);
+          const lbl = dotLabel(bd.a, bestIdx === yoursIdx ? 'best, your order' : 'best');
+          bestPolygon.setAttribute('aria-label', lbl);
+          let t = bestPolygon.firstChild;
+          if (!t) { t = document.createElementNS(SVG_NS, 'title'); bestPolygon.appendChild(t); }
+          t.textContent = lbl;
+        } else {
+          bestPolygon.style.display = 'none';
+        }
+      } else {
+        const eagerLabels = n <= 24;
+        for (let i = 0; i < n; i++) {
+          const d = placed[i];
+          const cy = axisY - 12 - d.lane * laneStep;
+          d.cy = cy;
+          const c = dotPool[i];
+          if (showBest && i === bestIdx) {
+            if (dotRoles[i] !== 'hidden') {
+              c.style.display = 'none';
+              dotRoles[i] = 'hidden';
+            }
+            bestPolygon.style.display = '';
+            bestPolygon.setAttribute('points', diamondPoints(d.cx, cy, 5.4));
+            bestPolygon.dataset.dotIdx = String(i);
+            const tag = i === yoursIdx ? 'best, your order' : 'best';
+            const lbl = dotLabel(d.a, tag);
+            bestPolygon.setAttribute('aria-label', lbl);
+            let t = bestPolygon.firstChild;
+            if (!t) { t = document.createElementNS(SVG_NS, 'title'); bestPolygon.appendChild(t); }
+            t.textContent = lbl;
+            continue;
+          }
+          const isRule = i === ruleIdx;
+          const role = isRule ? 'rule' : 'dot';
+          if (dotRoles[i] !== role) {
+            if (dotRoles[i] === 'hidden') c.style.display = '';
+            c.setAttribute('r', isRule ? '4.6' : '3.4');
+            c.setAttribute('class', isRule ? 'pg-dot-rule' : 'pg-dot');
+            dotRoles[i] = role;
+          }
+          c.setAttribute('cx', d.cx.toFixed(1));
+          c.setAttribute('cy', cy.toFixed(1));
+          if (eagerLabels || isRule || i === yoursIdx) {
+            const tags = [];
+            if (isRule) tags.push('rule');
+            if (i === yoursIdx) tags.push('your order');
+            const lbl = dotLabel(d.a, tags.join(', '));
+            c.setAttribute('aria-label', lbl);
+            let t = c.firstChild;
+            if (!t) { t = document.createElementNS(SVG_NS, 'title'); c.appendChild(t); }
+            t.textContent = lbl;
+          } else if (c.firstChild) {
+            c.removeChild(c.firstChild);
+          }
+        }
+        if (!showBest && bestPolygon && bestPolygon.style.display !== 'none') bestPolygon.style.display = 'none';
+
+        // Keep highlighted dots above background dots without creating duplicate buttons.
+        if (ruleIdx >= 0 && dotPool[ruleIdx]) dotsGroup.appendChild(dotPool[ruleIdx]);
+        if (showBest && bestPolygon) dotsGroup.appendChild(bestPolygon);
+      }
+
+      if (yoursIdx >= 0) {
+        const yd = placed[yoursIdx];
+        const ycy = axisY - 12 - yd.lane * laneStep;
+        yoursRing.setAttribute('cx', yd.cx.toFixed(1));
+        yoursRing.setAttribute('cy', ycy.toFixed(1));
+        yoursRing.style.display = '';
+      } else {
+        yoursRing.style.display = 'none';
+      }
+
+      plotTitleEl.textContent = 'All ' + fmtInt(n) + ' orderings';
+      bestKeyEl.hidden = !showBest;
+      loEl.textContent = fmtTime(lo);
+      hiEl.textContent = fmtTime(hi);
+      plotMsgEl.textContent =
+        rank === 1
+          ? 'The rule’s order is the fastest of all ' + fmtInt(n) + '.'
+          : 'The rule’s order ranks ' + ordinal(rank) + ' of ' + fmtInt(n) + '; the best is ' + (((optTotal - lo) / optTotal) * 100).toFixed(2) + '% quicker.';
+    }
+
+    // Lazily populate tooltip & aria-label when hovering/focusing any dot in large plots (n > 24).
+    function hydrateDotLabel(target) {
+      const idx = target && target.dataset && target.dataset.dotIdx;
+      if (idx === undefined) return;
+      const d = plotItems[Number(idx)];
+      if (!d) return;
+      const lbl = dotLabel(d.a, '');
+      if (target.getAttribute('aria-label') !== lbl) target.setAttribute('aria-label', lbl);
+      let t = target.firstChild;
+      if (!t) { t = document.createElementNS(SVG_NS, 'title'); target.appendChild(t); }
+      if (t.textContent !== lbl) t.textContent = lbl;
+    }
+
+    dotsGroup.addEventListener('pointerover', (e) => hydrateDotLabel(e.target));
+    dotsGroup.addEventListener('focusin', (e) => hydrateDotLabel(e.target));
+
     function updateRowReadouts(cfg, sol) {
-      const out = survivors(cfg, sol.filters);
+      const outDocs = survivors(cfg, sol.filters);
       sol.filters.forEach((f, j) => {
         const li = rowsEl.querySelector('[data-id="' + f.id + '"]');
         if (!li) return;
         const st = sol.entered.stages[j];
-        li.querySelector('[data-io]').textContent = fmtInt(st.docsIn) + ' → ' + fmtInt(out[j]);
-        li.querySelector('.pg-io-in').style.width = (st.docsIn / cfg.N) * 100 + '%';
-        li.querySelector('.pg-io-out').style.width = (out[j] / cfg.N) * 100 + '%';
+        li.querySelector('[data-io]').textContent = fmtInt(st.docsIn) + ' → ' + fmtInt(outDocs[j]);
+        li.querySelector('.pg-io-in').style.transform = 'scaleX(' + (st.docsIn / cfg.N) + ')';
+        li.querySelector('.pg-io-out').style.transform = 'scaleX(' + (outDocs[j] / cfg.N) + ')';
       });
     }
 
@@ -688,27 +922,73 @@
       markErrors(errors);
       const keys = Object.keys(errors);
       if (keys.length) {
-        resultsEl.innerHTML = '<div class="pg-error">' + esc(errors[keys[0]]) + '</div>';
+        errEl.textContent = errors[keys[0]];
+        errEl.hidden = false;
+        visualsEl.hidden = true;
+        detailsEl.hidden = true;
         lastSol = null;
         return;
       }
+      errEl.hidden = true;
+      visualsEl.hidden = false;
+      detailsEl.hidden = false;
+
       const cm = COST_MODELS[state.model];
       const sol = cm.solve(cfg, filters);
-      const open = [].map.call(resultsEl.querySelectorAll('details'), (d) => d.open);
-      flip(resultsEl, '[data-chip]', 'chip', () => {
-        resultsEl.innerHTML = resultsHTML(cfg, sol, cm);
-        resultsEl.querySelectorAll('details').forEach((d, i) => {
-          if (open[i]) d.open = true;
+      const m = sol.filters.length;
+      const opt = sol.optimal;
+      const ent = sol.entered;
+      const same = sol.best.order.every((f, i) => f.index === i);
+      const gain = ent.total - opt.total;
+      const gainPct = ent.total > 0 ? (gain / ent.total) * 100 : 0;
+
+      const chipSig = sol.best.order.map((f, j) => f.id + ':' + f.index + ':' + j + ':' + f.name).join('|');
+      if (chipSig !== lastChipSig) {
+        const chipsHTML = sol.best.order
+          .map((f, j) => {
+            const moved = f.index !== j;
+            return (
+              '<li class="pg-chip' + (moved ? ' is-moved' : '') + '" data-chip="' + f.id + '" style="--c:' + f.color + '">' +
+              '<span class="pg-badge">' + (j + 1) + '</span><span class="pg-chip-name">' + esc(f.name) + '</span>' +
+              (moved ? '<span class="pg-chip-was">was ' + ordinal(f.index + 1) + '</span>' : '') + '</li>'
+            );
+          })
+          .join('');
+        flip(chainEl, '[data-chip]', 'chip', () => {
+          chainEl.innerHTML = chipsHTML;
         });
-      });
-      resultsEl.querySelectorAll('[data-count]').forEach((n) => {
-        const to = n.dataset.count === 'opt' ? sol.optimal.total : sol.entered.total;
-        tween(n, lastValue[n.dataset.count], to);
-        lastValue[n.dataset.count] = to;
-      });
+        lastChipSig = chipSig;
+      }
+
+      optEl.textContent = fmtTime(opt.total);
+      entEl.textContent = fmtTime(ent.total);
+      const verdict = m === 1 ? 'Single filter'
+        : same ? 'Your order matches the ordering rule'
+        : Math.abs(gain) < 1e-12 ? 'Both orders have the same SoL estimate'
+        : gain > 0 ? 'The rule lowers the SoL estimate by ' + fmtTime(gain) + ' (' + gainPct.toFixed(2) + '%)'
+        : 'Your order has a lower SoL estimate by ' + fmtTime(-gain) + ' (' + (-gainPct).toFixed(2) + '%)';
+      verdictEl.textContent = verdict;
+      verdictEl.classList.toggle('is-gain', !same && gain > 1e-12);
+
+      if (m > 1 && m <= MAX_BRUTE_FORCE) {
+        plotWrapEl.hidden = false;
+        const all = cm.allOrders(sol.filters, cfg);
+        updatePlot(all, orderKey(sol.filters), orderKey(sol.best.order), opt.total);
+      } else {
+        plotWrapEl.hidden = true;
+      }
+
       updateRowReadouts(cfg, sol);
       lastSol = sol;
+      lastCfg = cfg;
+      lastCm = cm;
+      mathDirty = true;
+      if (detailsEl.open) renderMath();
     }
+
+    detailsEl.addEventListener('toggle', () => {
+      if (detailsEl.open && mathDirty) renderMath();
+    });
 
     function reorderTo(ids) {
       flip(rowsEl, '.pg-row', 'id', () => {
@@ -783,15 +1063,33 @@
     });
 
     el.addEventListener('click', (e) => {
-      const dot = e.target.closest('[data-order]');
+      const dot = e.target.closest('[data-dot-idx]');
       if (dot) {
-        reorderTo(dot.dataset.order.split(','));
+        const d = plotItems[Number(dot.dataset.dotIdx)];
+        if (d) reorderTo(orderAttr(d.a.order).split(','));
+        return;
+      }
+      if (bulkPath && e.target === bulkPath && plotItems.length) {
+        const svgRect = bulkPath.ownerSVGElement.getBoundingClientRect();
+        const sx = ((e.clientX - svgRect.left) / svgRect.width) * 640;
+        const sy = ((e.clientY - svgRect.top) / svgRect.height) * 88;
+        let nearest = null, bestDist = Infinity;
+        for (let i = 0; i < plotItems.length; i++) {
+          const d = plotItems[i];
+          const dist = Math.hypot(d.cx - sx, d.cy - sy);
+          if (dist < bestDist) { bestDist = dist; nearest = d; }
+        }
+        if (nearest && bestDist < 12) reorderTo(orderAttr(nearest.a.order).split(','));
         return;
       }
       const btn = e.target.closest('button');
       const row = e.target.closest('.pg-row');
       const preset = e.target.closest('.pg-preset');
       if (preset && !btn) {
+        if (preset.dataset.justDragged) {
+          delete preset.dataset.justDragged;
+          return;
+        }
         const f = addFilter(Number(preset.dataset.preset));
         const input = f && rowsEl.querySelector('[data-id="' + f.id + '"] .pg-name');
         if (input) input.focus();
@@ -838,56 +1136,137 @@
         e.preventDefault();
         preset.click();
       }
-      const dot = e.target.closest && e.target.closest('[data-order]');
+      const dot = e.target.closest && e.target.closest('[data-dot-idx]');
       if (dot && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
-        reorderTo(dot.dataset.order.split(','));
+        const d = plotItems[Number(dot.dataset.dotIdx)];
+        if (d) reorderTo(orderAttr(d.a.order).split(','));
       }
     });
 
-    renderRows();
-    update();
+    // ── native pointer-capture drag and drop (no external library) ───────
+    function createGhost(source, rect) {
+      const ghost = source.cloneNode(true);
+      ghost.classList.add('pg-drag-ghost');
+      ghost.style.width = rect.width + 'px';
+      ghost.style.left = rect.left + 'px';
+      ghost.style.top = rect.top + 'px';
+      ghost.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(ghost);
+      return ghost;
+    }
 
-    // ── drag and drop (SortableJS); the buttons remain as the fallback ──
-    if (window.Sortable) {
-      window.Sortable.create(rowsEl, {
-        group: { name: uid, pull: false, put: true },
-        draggable: '.pg-row',
-        handle: '.pg-handle',
-        animation: 200,
-        easing: 'cubic-bezier(.2,.8,.2,1)',
-        ghostClass: 'is-ghost',
-        chosenClass: 'is-chosen',
-        dragClass: 'is-drag',
-        delay: 120,
-        delayOnTouchOnly: true,
-        onStart: () => el.classList.add('is-dragging'),
-        onEnd: () => el.classList.remove('is-dragging'),
-        onUpdate: syncOrderFromDom,
-        onAdd: (evt) => {
-          const index = Number(evt.item.dataset.preset);
-          evt.item.remove();
-          const f = addFilter(index, evt.newIndex);
+    // Reordering rows by dragging .pg-handle (which has touch-action: none).
+    // Capture the pointer on rowsEl (the stable parent) so re-inserting row
+    // during reorder never drops pointer capture.
+    rowsEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const handle = e.target.closest('.pg-handle');
+      const row = handle && handle.closest('.pg-row');
+      if (!row || state.filters.length < 2) return;
+      e.preventDefault();
+      rowsEl.setPointerCapture(e.pointerId);
+      const rect = row.getBoundingClientRect();
+      const offsetY = e.clientY - rect.top;
+      const ghost = createGhost(row, rect);
+      row.classList.add('is-ghost');
+      el.classList.add('is-dragging');
+
+      function onMove(ev) {
+        ghost.style.transform = 'translate3d(0,' + (ev.clientY - offsetY - rect.top) + 'px,0) rotate(1deg)';
+        const siblings = [].filter.call(rowsEl.children, (c) => c !== row);
+        let insertBefore = null;
+        for (let i = 0; i < siblings.length; i++) {
+          const r = siblings[i].getBoundingClientRect();
+          if (ev.clientY < r.top + r.height / 2) {
+            insertBefore = siblings[i];
+            break;
+          }
+        }
+        if (insertBefore !== row.nextSibling) {
+          flip(rowsEl, '.pg-row:not(.is-ghost)', 'id', () => {
+            rowsEl.insertBefore(row, insertBefore);
+          }, 180);
+        }
+      }
+
+      function onEnd() {
+        rowsEl.removeEventListener('pointermove', onMove);
+        rowsEl.removeEventListener('pointerup', onEnd);
+        rowsEl.removeEventListener('pointercancel', onEnd);
+        ghost.remove();
+        row.classList.remove('is-ghost');
+        el.classList.remove('is-dragging');
+        syncOrderFromDom();
+      }
+
+      rowsEl.addEventListener('pointermove', onMove);
+      rowsEl.addEventListener('pointerup', onEnd);
+      rowsEl.addEventListener('pointercancel', onEnd);
+    });
+
+    // Dragging a preset chip into .pg-rows (taps still click normally;
+    // pointer capture starts only after moving past a small drag threshold
+    // so vertical page scroll on touch devices is never trapped).
+    presetsEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (state.filters.length >= MAX_FILTERS) return;
+      const preset = e.target.closest('.pg-preset');
+      if (!preset) return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const rect = preset.getBoundingClientRect();
+      let dragging = false;
+      let ghost = null;
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (!dragging) {
+          // On touch, yield to vertical scroll if the gesture is predominantly vertical before dragging into rows.
+          if (Math.hypot(dx, dy) < 6) return;
+          dragging = true;
+          try { preset.setPointerCapture(e.pointerId); } catch (_) {}
+          ghost = createGhost(preset, rect);
+          el.classList.add('is-dragging');
+        }
+        ghost.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+      }
+
+      function onEnd(ev) {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        if (!dragging) return;
+        ghost.remove();
+        el.classList.remove('is-dragging');
+        preset.dataset.justDragged = '1';
+        const rowsRect = rowsEl.getBoundingClientRect();
+        if (ev.clientX >= rowsRect.left && ev.clientX <= rowsRect.right && ev.clientY >= rowsRect.top - 24 && ev.clientY <= rowsRect.bottom + 24) {
+          const children = [].slice.call(rowsEl.children);
+          let at = children.length;
+          for (let i = 0; i < children.length; i++) {
+            const r = children[i].getBoundingClientRect();
+            if (ev.clientY < r.top + r.height / 2) { at = i; break; }
+          }
+          const index = Number(preset.dataset.preset);
+          const f = addFilter(index, at);
           const input = f && PRESETS[index].custom && rowsEl.querySelector('[data-id="' + f.id + '"] .pg-name');
           if (input) {
             input.focus();
             input.select();
           }
-        },
-      });
-      window.Sortable.create(presetsEl, {
-        group: { name: uid, pull: 'clone', put: false },
-        sort: false,
-        animation: 150,
-        ghostClass: 'is-ghost',
-        dragClass: 'is-drag',
-        delay: 120,
-        delayOnTouchOnly: true,
-        onStart: () => el.classList.add('is-dragging'),
-        onEnd: () => el.classList.remove('is-dragging'),
-      });
-      el.classList.add('has-dnd');
-    }
+        }
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+    });
+
+    el.classList.add('has-dnd');
+    renderRows();
+    update();
   }
 
   function init() {

@@ -73,7 +73,7 @@
     const pts = [];
     for (let i = 0; i <= 80; i++) pts.push(fromPos(i / 80));
     const line = (m) => pts.map((v, i) => (i ? 'L' : 'M') + lx(v).toFixed(1) + ',' + ly(slots(m, v, page)).toFixed(1)).join(' ');
-    let svg = '<svg class="pg-plot-svg" viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="Documents retained as document length grows">';
+    let svg = '<svg class="pg-plot-svg pg-plot-capacity" viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="Documents retained as document length grows">';
     [1, 10, 100, 1000, 10000].forEach((y) => {
       svg += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + ly(y).toFixed(1) + '" y2="' + ly(y).toFixed(1) + '" class="pg-axis"/>';
       svg += '<text x="' + (padL - 6) + '" y="' + (ly(y) + 3.5).toFixed(1) + '" text-anchor="end" class="pg-axis-label">' + int(y) + '</text>';
@@ -84,30 +84,32 @@
     svg += '<path d="' + line(B) + '" class="hp-line-d"/><path d="' + line(A) + '" class="hp-line-h"/>';
     const lc = Math.min(L_MAX, Math.max(L_MIN, l));
     svg += '<line x1="' + lx(lc).toFixed(1) + '" x2="' + lx(lc).toFixed(1) + '" y1="' + padT + '" y2="' + (Ht - padB) + '" class="hp-marker"/>';
-    svg += '<circle cx="' + lx(lc).toFixed(1) + '" cy="' + ly(slots(A, lc, page)).toFixed(1) + '" r="4.5" class="hp-dot-h"/>';
     svg += '<circle cx="' + lx(lc).toFixed(1) + '" cy="' + ly(slots(B, lc, page)).toFixed(1) + '" r="4.5" class="hp-dot-d"/>';
+    svg += '<circle cx="' + lx(lc).toFixed(1) + '" cy="' + ly(slots(A, lc, page)).toFixed(1) + '" r="4.5" class="hp-dot-h"/>';
     return svg + '</svg>';
   }
 
   function initCapacity(el) {
     const DEF = { a: 'qwen3.5-4b-bf16', b: 'qwen3-4b-fp8' };
+    // Visuals (tiles, pool bar, SVG chart) sit above the slider and model
+    // controls so mobile readers see the chart update above their thumb.
     el.innerHTML =
-      '<div class="pg-bar"><span class="pg-title">Checkpoint Playground <span class="pg-sub">documents retained in HBM on one H100</span></span>' +
-      '<div class="pg-bar-actions"><button type="button" class="pg-btn" data-action="reset">Reset</button></div></div>' +
+      '<div class="pg-bar"><span class="pg-title">Checkpoint Playground <span class="pg-sub">documents retained in HBM on one H100</span></span></div>' +
       '<div class="pg-body">' +
-      '<div class="hp-controls"><label class="pg-field hp-slider"><span>Document length (tokens)</span><input class="pg-range" type="range" min="0" max="1000" step="1" data-range aria-label="Document length, log scale"></label>' +
-      numField('Tokens <i>ℓ</i>', 'min="1" data-f="len" value="1000"') + numField('Page (tokens)', 'min="1" data-f="page" value="' + PAGE + '"') + '</div>' +
-      '<div class="hp-models">' + modelBlock('a', DEF.a) + modelBlock('b', DEF.b) + '</div>' +
-      '<div class="pg-error" data-out="err" hidden></div>' +
+      '<div class="pg-error" data-out="err" hidden role="alert"></div>' +
       '<div class="pg-tiles hp-tiles">' +
       '<div class="pg-tile pg-tile-main"><span class="pg-tile-label" data-out="alabel"></span><span class="pg-tile-value" data-out="a"></span><span class="pg-verdict" data-out="vs"></span></div>' +
       '<div class="pg-tile"><span class="pg-tile-label" data-out="blabel"></span><span class="pg-tile-value" data-out="b"></span><span class="pg-verdict" data-out="bsub"></span></div></div>' +
-      '<div class="hp-split"><div class="pg-label-row"><span class="pg-h-small">Pool of the first model</span><span class="pg-verdict" data-out="share"></span></div>' +
-      '<div class="hp-bar"><span class="hp-bar-ckpt" data-out="barckpt"></span><span class="hp-bar-kv" data-out="barkv"></span></div>' +
+      '<div class="hp-split"><div class="pg-label-row"><span class="pg-h-small">Pool of the first model</span><span class="pg-verdict hp-verdict-inline" data-out="share"></span></div>' +
+      '<div class="hp-bar"><span class="hp-bar-ckpt" data-out="barckpt"></span></div>' +
       '<div class="hp-bar-key"><span><i class="hp-sw hp-sw-ckpt"></i>Checkpoints <b data-out="ckptgb"></b></span><span><i class="hp-sw hp-sw-kv"></i>KV <b data-out="kvgb"></b></span></div></div>' +
-      '<div class="pg-plot"><div class="pg-plot-head"><span class="pg-h-small">Documents retained vs. document length</span>' +
+      '<div class="pg-plot hp-plot-top"><div class="pg-plot-head"><span class="pg-h-small">Documents retained vs. document length</span>' +
       '<span class="pg-keys"><span><i class="hp-sw hp-sw-line-h"></i><span data-out="akey"></span></span><span><i class="hp-sw hp-sw-line-d"></i><span data-out="bkey"></span></span></span></div>' +
-      '<div data-out="plot"></div><div class="pg-plot-msg" data-out="cross"></div></div></div>';
+      '<div data-out="plot"></div><div class="pg-plot-msg" data-out="cross" aria-live="polite"></div></div>' +
+      '<div class="hp-controls"><label class="pg-field hp-slider"><span>Document length (tokens)</span><input class="pg-range" type="range" min="0" max="1000" step="1" data-range aria-label="Document length in tokens, log scale"></label>' +
+      numField('Tokens <i>ℓ</i>', 'min="1" data-f="len" value="1000"') + numField('Page (tokens)', 'min="1" data-f="page" value="' + PAGE + '"') + '</div>' +
+      '<div class="hp-models">' + modelBlock('a', DEF.a) + modelBlock('b', DEF.b) + '</div>' +
+      '<div class="pg-actions-foot"><button type="button" class="pg-btn" data-action="reset">Reset</button></div></div>';
     const range = el.querySelector('[data-range]');
     const out = (k) => el.querySelector('[data-out="' + k + '"]');
     const f = {};
@@ -130,6 +132,7 @@
       }
       const { A, B, len, page } = r;
       if (from !== 'range') range.value = Math.round(toPos(Math.min(L_MAX, Math.max(L_MIN, len))) * 1000);
+      range.setAttribute('aria-valuetext', int(len) + ' tokens');
       range.style.setProperty('--p', (Number(range.value) / 10).toFixed(1) + '%');
       range.style.setProperty('--fill', 'var(--red)');
       const an = MODELS[sel.a.value].label, bn = MODELS[sel.b.value].label;
@@ -144,10 +147,9 @@
       out('bsub').textContent = int(docBytes(B, len, page) / 1e6) + ' MB per document';
       const share = (A.ckpt * MIB) / docBytes(A, len, page);
       const ckptGB = (sa * A.ckpt * MIB) / GB;
-      const frac = Math.min(100, (ckptGB / A.pool) * 100);
+      const frac = Math.min(1, Math.max(0, ckptGB / A.pool));
       out('share').textContent = A.ckpt > 0 ? 'checkpoint is ' + dec(share * 100, 0) + '% of each retained document' : 'no checkpoint';
-      out('barckpt').style.width = frac.toFixed(2) + '%';
-      out('barkv').style.width = (100 - frac).toFixed(2) + '%';
+      out('barckpt').style.transform = 'scaleX(' + frac.toFixed(4) + ')';
       out('ckptgb').textContent = dec(ckptGB, 2) + ' GB';
       out('kvgb').textContent = dec(Math.max(0, A.pool - ckptGB), 2) + ' GB';
       out('akey').textContent = an;
@@ -269,25 +271,54 @@
 
   function initSales(el) {
     let st = freshState();
+    // Visuals (ordering rule chips + SoL estimate tiles) sit above controls;
+    // the expandable math breakdown stays at the bottom so opening it never
+    // shifts the controls above.
     el.innerHTML =
-      '<div class="pg-bar"><span class="pg-title">Cost-Model Playground <span class="pg-sub">speed-of-light estimate on one H100</span></span>' +
-      '<div class="pg-bar-actions">' + modelSelect('data-model', ALL, st.model) +
-      '<button type="button" class="pg-btn" data-action="reset">Reset</button><button type="button" class="pg-btn pg-btn-primary" data-action="apply">Apply ordering rule</button></div></div>' +
-      '<div class="pg-body"><div class="pg-workload hp-work4">' +
+      '<div class="pg-bar"><span class="pg-title">Cost-Model Playground <span class="pg-sub">speed-of-light estimate on one H100</span></span></div>' +
+      '<div class="pg-body">' +
+      '<div class="pg-results">' +
+        '<div class="pg-error" data-out="err" hidden role="alert"></div>' +
+        '<div data-out="visuals">' +
+          '<div class="pg-label-row"><span class="pg-h">Ordering rule</span></div><ol class="pg-chain" data-out="chain"></ol>' +
+          '<div class="pg-tiles"><div class="pg-tile pg-tile-main"><span class="pg-tile-label">SoL estimate, ordering rule</span><span class="pg-tile-value" data-out="rule"></span><span class="pg-verdict" data-out="tokens"></span></div>' +
+          '<div class="pg-tile"><span class="pg-tile-label">SoL estimate, your order</span><span class="pg-tile-value" data-out="yours"></span><span class="pg-verdict" data-out="verdict" aria-live="polite"></span></div></div>' +
+          '<div class="pg-note" data-out="bestnote"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pg-controls-bar">' +
+        '<span class="pg-h">Your filter order</span>' +
+        '<div class="pg-bar-actions">' + modelSelect('data-model', ALL, st.model) +
+        '<button type="button" class="pg-btn" data-action="reset">Reset</button><button type="button" class="pg-btn pg-btn-primary" data-action="apply">Apply ordering rule</button></div>' +
+      '</div>' +
+      '<div class="pg-cols" aria-hidden="true"><span></span><span>Predicate</span><span>Selectivity <i>s</i></span><span><i>q</i><sub>i</sub></span><span>Docs</span><span></span></div>' +
+      '<ol class="pg-rows" data-rows aria-label="Filters in the order you entered them"></ol>' +
+      '<div class="pg-library"><button type="button" class="pg-btn" data-action="add">+ Add a filter</button></div>' +
+      '<div class="pg-workload hp-work4">' +
       numField('Documents <i>N</i>', 'min="1" data-g="N" value="' + st.N + '"') +
       numField('Average doc length', 'min="1" data-g="len" value="' + st.len + '"') +
       numField('Preamble <i>q</i><sub>pre</sub>', 'min="0" data-g="pre" value="' + st.pre + '"') +
       numField('Shared prefix tokens', 'min="0" data-g="shared" value="' + st.shared + '"') + '</div>' +
-      '<div class="pg-label-row"><span class="pg-h">Your filter order</span></div>' +
-      '<div class="pg-cols" aria-hidden="true"><span></span><span>Predicate</span><span>Selectivity <i>s</i></span><span><i>q</i><sub>i</sub></span><span>Docs</span><span></span></div>' +
-      '<ol class="pg-rows" data-rows aria-label="Filters in the order you entered them"></ol>' +
-      '<div class="pg-library"><button type="button" class="pg-btn" data-action="add">+ Add a filter</button></div>' +
-      '<div class="pg-results" data-results aria-live="polite"></div></div>';
+      '<details class="pg-details" data-out="details"><summary>Show the math (your order)</summary><div data-out="math"></div></details>' +
+      '</div>';
+    const out = (k) => el.querySelector('[data-out="' + k + '"]');
     const rowsEl = el.querySelector('[data-rows]');
-    const resEl = el.querySelector('[data-results]');
     const modelEl = el.querySelector('[data-model]');
+    const errEl = out('err');
+    const visualsEl = out('visuals');
+    const chainEl = out('chain');
+    const ruleEl = out('rule');
+    const tokensEl = out('tokens');
+    const yoursEl = out('yours');
+    const verdictEl = out('verdict');
+    const bestNoteEl = out('bestnote');
+    const detailsEl = out('details');
+    const mathEl = out('math');
     const num = (v) => (String(v).trim() === '' ? NaN : Number(v));
     const paint = (r) => r.style.setProperty('--p', (Number(r.value) * 100).toFixed(1) + '%');
+    let lastData = null;
+    let mathDirty = true;
+
     const drawRows = () => {
       rowsEl.innerHTML = st.filters.map((f, i) => salesRow(f, i, st.filters.length)).join('');
       rowsEl.querySelectorAll('.pg-range').forEach(paint);
@@ -310,9 +341,37 @@
       }
       return { g, filters };
     }
+    function renderMath() {
+      if (!lastData) return;
+      const { m, yours, ranked } = lastData;
+      const rows = yours.terms.map((x) => {
+        const t = TERMS[x.name] || [esc(x.name), ''];
+        return '<tr><td class="pg-left">' + t[0] + '</td><td class="pg-left">' + t[1] + '</td><td>' + (x.F ? fmtSci(x.F) : '—') + '</td><td>' + (x.pi ? dec(x.pi / 1e12, 1) + ' TFLOP/s' : '—') + '</td><td>' + (x.F ? fmtTime(x.tc) : '0') + '</td><td>' + (x.B ? dec(x.B / 1e9, 1) + ' GB' : '0') + '</td><td>' + (x.B ? fmtTime(x.tm) : '0') + '</td><td>' + fmtTime(x.T) + '</td><td class="pg-left">' + (x.tc >= x.tm ? 'compute' : 'memory') + '</td></tr>';
+      }).join('');
+      const stageRows = yours.stages.map((s, j) => '<tr><td>' + (j + 1) + (j === 0 ? ' (scan)' : ' (ask)') + '</td><td class="pg-left"><span class="pg-dot-c" style="--c:' + s.f.color + '"></span>' + esc(s.f.name) + '</td><td>' + int(s.docsIn) + '</td><td>' + int(s.passed) + '</td><td>' + int(s.tokens) + '</td></tr>').join('');
+      const rankRows = ranked.map((f, i) => '<tr><td>' + (i + 1) + '</td><td class="pg-left"><span class="pg-dot-c" style="--c:' + f.color + '"></span>' + esc(f.name) + '</td><td>' + dec(f.ask * 1e6, 1) + '</td><td>' + dec(f.s, 3) + '</td><td>' + (isFinite(f.rank) ? dec(f.rank * 1e6, 1) : '∞') + '</td></tr>').join('');
+      const w = yours.work;
+      mathEl.innerHTML =
+        '<div class="pg-h-small pg-mt">Stages</div><div class="pg-scroll"><table class="pg-table"><thead><tr><th class="pg-left">Stage</th><th class="pg-left">Filter</th><th>Documents asked</th><th>Passed</th><th>Tokens computed</th></tr></thead><tbody>' + stageRows + '</tbody></table></div>' +
+        '<div class="pg-note">n = ' + int(w.n) + ', A = ' + int(w.A) + ', W = ' + int(w.W) + ', R = ' + int(w.R) + ', U<sub>W</sub> = ' + int(w.UW) + ', U<sub>R</sub> = ' + int(w.UR) + ', K = ' + yours.K + ' passes of up to ' + int(m.chunk) + ' tokens.</div>' +
+        '<div class="pg-h-small pg-mt">Roofline terms</div><div class="pg-scroll"><table class="pg-table"><thead><tr><th class="pg-left">Term</th><th class="pg-left">Prices</th><th><i>F</i></th><th><i>Π</i></th><th><i>F</i>/<i>Π</i></th><th><i>B</i></th><th><i>B</i>/<i>β</i></th><th><i>T</i><sub>j</sub></th><th class="pg-left">Bound</th></tr></thead><tbody>' + rows +
+        '<tr class="pg-total"><td class="pg-left" colspan="7"><b>Total</b></td><td><b>' + fmtTime(yours.total) + '</b></td><td></td></tr></tbody></table></div>' +
+        '<div class="pg-h-small pg-mt">Ranks (microseconds per document)</div><div class="pg-scroll"><table class="pg-table"><thead><tr><th>#</th><th class="pg-left">Filter</th><th>ask</th><th><i>s</i></th><th>ask / (1 − <i>s</i>)</th></tr></thead><tbody>' + rankRows + '</tbody></table></div>';
+      mathDirty = false;
+    }
     function update() {
       const r = readAll();
-      if (r.error) { resEl.innerHTML = '<div class="pg-error">' + esc(r.error) + '</div>'; return; }
+      if (r.error) {
+        errEl.textContent = r.error;
+        errEl.hidden = false;
+        visualsEl.hidden = true;
+        detailsEl.hidden = true;
+        lastData = null;
+        return;
+      }
+      errEl.hidden = true;
+      visualsEl.hidden = false;
+      detailsEl.hidden = false;
       const { g, filters } = r;
       const m = MODELS[st.model];
       const p = g.pre + g.len;
@@ -330,32 +389,26 @@
         const li = rowsEl.querySelector('[data-id="' + s.f.id + '"]');
         if (!li) return;
         li.querySelector('[data-io]').textContent = int(s.docsIn) + ' → ' + int(s.passed);
-        li.querySelector('.pg-io-in').style.width = (s.docsIn / g.N) * 100 + '%';
-        li.querySelector('.pg-io-out').style.width = (s.passed / g.N) * 100 + '%';
+        li.querySelector('.pg-io-in').style.transform = 'scaleX(' + (s.docsIn / g.N) + ')';
+        li.querySelector('.pg-io-out').style.transform = 'scaleX(' + (s.passed / g.N) + ')';
       });
       const gain = yours.total - rule.total;
       const verdict = filters.length === 1 ? 'Single filter' : same ? 'Your order matches the ordering rule' : Math.abs(gain) < 1e-9 ? 'Both orders have the same SoL estimate' : gain > 0 ? 'The rule lowers the SoL estimate by ' + fmtTime(gain) + ' (' + dec((gain / yours.total) * 100, 2) + '%)' : 'Your order is lower by ' + fmtTime(-gain) + ' (' + dec((-gain / rule.total) * 100, 2) + '%)';
       const chips = ranked.map((f) => '<li class="pg-chip" style="--c:' + f.color + '"><span class="pg-chip-name">' + esc(f.name) + '</span></li>').join('');
-      const bestNote = best ? (best.e.total < rule.total - 1e-9 ? 'Fastest of all ' + int(perms.length) + ' orders: ' + best.o.map((f) => esc(f.name)).join(' → ') + ' at ' + fmtTime(best.e.total) + '.' : 'The rule\'s order is the fastest of all ' + int(perms.length) + ' orders.') : '';
-      const rows = yours.terms.map((x) => {
-        const t = TERMS[x.name] || [esc(x.name), ''];
-        return '<tr><td class="pg-left">' + t[0] + '</td><td class="pg-left">' + t[1] + '</td><td>' + (x.F ? fmtSci(x.F) : '—') + '</td><td>' + (x.pi ? dec(x.pi / 1e12, 1) + ' TFLOP/s' : '—') + '</td><td>' + (x.F ? fmtTime(x.tc) : '0') + '</td><td>' + (x.B ? dec(x.B / 1e9, 1) + ' GB' : '0') + '</td><td>' + (x.B ? fmtTime(x.tm) : '0') + '</td><td>' + fmtTime(x.T) + '</td><td class="pg-left">' + (x.tc >= x.tm ? 'compute' : 'memory') + '</td></tr>';
-      }).join('');
-      const stageRows = yours.stages.map((s, j) => '<tr><td>' + (j + 1) + (j === 0 ? ' (scan)' : ' (ask)') + '</td><td class="pg-left"><span class="pg-dot-c" style="--c:' + s.f.color + '"></span>' + esc(s.f.name) + '</td><td>' + int(s.docsIn) + '</td><td>' + int(s.passed) + '</td><td>' + int(s.tokens) + '</td></tr>').join('');
-      const rankRows = ranked.map((f, i) => '<tr><td>' + (i + 1) + '</td><td class="pg-left"><span class="pg-dot-c" style="--c:' + f.color + '"></span>' + esc(f.name) + '</td><td>' + dec(f.ask * 1e6, 1) + '</td><td>' + dec(f.s, 3) + '</td><td>' + (isFinite(f.rank) ? dec(f.rank * 1e6, 1) : '∞') + '</td></tr>').join('');
-      const w = yours.work;
-      resEl.innerHTML =
-        '<div class="pg-label-row"><span class="pg-h">Ordering rule</span></div><ol class="pg-chain">' + chips + '</ol>' +
-        '<div class="pg-tiles"><div class="pg-tile pg-tile-main"><span class="pg-tile-label">SoL estimate, ordering rule</span><span class="pg-tile-value">' + fmtTime(rule.total) + '</span><span class="pg-verdict">' + int(rule.work.n) + ' tokens computed</span></div>' +
-        '<div class="pg-tile"><span class="pg-tile-label">SoL estimate, your order</span><span class="pg-tile-value">' + fmtTime(yours.total) + '</span><span class="pg-verdict' + (!same && gain > 1e-9 ? ' is-gain' : '') + '">' + verdict + '</span></div></div>' +
-        (bestNote ? '<div class="pg-note">' + bestNote + '</div>' : '') +
-        '<details class="pg-details"><summary>Show the math (your order)</summary>' +
-        '<div class="pg-h-small pg-mt">Stages</div><div class="pg-scroll"><table class="pg-table"><thead><tr><th class="pg-left">Stage</th><th class="pg-left">Filter</th><th>Documents asked</th><th>Passed</th><th>Tokens computed</th></tr></thead><tbody>' + stageRows + '</tbody></table></div>' +
-        '<div class="pg-note">n = ' + int(w.n) + ', A = ' + int(w.A) + ', W = ' + int(w.W) + ', R = ' + int(w.R) + ', U<sub>W</sub> = ' + int(w.UW) + ', U<sub>R</sub> = ' + int(w.UR) + ', K = ' + yours.K + ' passes of up to ' + int(m.chunk) + ' tokens.</div>' +
-        '<div class="pg-h-small pg-mt">Roofline terms</div><div class="pg-scroll"><table class="pg-table"><thead><tr><th class="pg-left">Term</th><th class="pg-left">Prices</th><th><i>F</i></th><th><i>Π</i></th><th><i>F</i>/<i>Π</i></th><th><i>B</i></th><th><i>B</i>/<i>β</i></th><th><i>T</i><sub>j</sub></th><th class="pg-left">Bound</th></tr></thead><tbody>' + rows +
-        '<tr class="pg-total"><td class="pg-left" colspan="7"><b>Total</b></td><td><b>' + fmtTime(yours.total) + '</b></td><td></td></tr></tbody></table></div>' +
-        '<div class="pg-h-small pg-mt">Ranks (microseconds per document)</div><div class="pg-scroll"><table class="pg-table"><thead><tr><th>#</th><th class="pg-left">Filter</th><th>ask</th><th><i>s</i></th><th>ask / (1 − <i>s</i>)</th></tr></thead><tbody>' + rankRows + '</tbody></table></div></details>';
+      const bestNote = best ? (best.e.total < rule.total - 1e-9 ? 'Fastest of all ' + int(perms.length) + ' orders: ' + best.o.map((f) => f.name).join(' → ') + ' at ' + fmtTime(best.e.total) + '.' : "The rule's order is the fastest of all " + int(perms.length) + ' orders.') : '';
+      chainEl.innerHTML = chips;
+      ruleEl.textContent = fmtTime(rule.total);
+      tokensEl.textContent = int(rule.work.n) + ' tokens computed';
+      yoursEl.textContent = fmtTime(yours.total);
+      verdictEl.textContent = verdict;
+      verdictEl.classList.toggle('is-gain', !same && gain > 1e-9);
+      bestNoteEl.textContent = bestNote;
+      bestNoteEl.hidden = !bestNote;
+      lastData = { m, yours, ranked };
+      mathDirty = true;
+      if (detailsEl.open) renderMath();
     }
+    detailsEl.addEventListener('toggle', () => { if (detailsEl.open && mathDirty) renderMath(); });
     modelEl.addEventListener('change', () => { st.model = modelEl.value; update(); });
     el.addEventListener('input', (e) => {
       const t = e.target;

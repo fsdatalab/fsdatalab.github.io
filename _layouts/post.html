@@ -19,8 +19,25 @@ layout: default
 <script>
   (() => {
     const article = document.querySelector("article.prose");
-    const references = article?.querySelectorAll('sup a[href^="#note-"]');
-    if (!article || !references?.length) return;
+    if (!article) return;
+
+    const copyButton = article.querySelector(".copy-bibtex");
+    const bibtex = article.querySelector(".bibtex-block code");
+    copyButton?.addEventListener("click", async () => {
+      if (!bibtex) return;
+      try {
+        await navigator.clipboard.writeText(bibtex.textContent.trim());
+        copyButton.textContent = "Copied";
+        window.setTimeout(() => {
+          copyButton.textContent = "Copy BibTeX";
+        }, 1500);
+      } catch {
+        copyButton.textContent = "Select and copy below";
+      }
+    });
+
+    const references = article.querySelectorAll('sup a[href^="#note-"]');
+    if (!references.length) return;
 
     const sidenotes = [];
     for (const reference of references) {
@@ -86,20 +103,5 @@ layout: default
     });
     document.fonts?.ready.then(layoutSidenotes);
     layoutSidenotes();
-
-    const copyButton = article.querySelector(".copy-bibtex");
-    const bibtex = article.querySelector(".bibtex-block code");
-    copyButton?.addEventListener("click", async () => {
-      if (!bibtex) return;
-      try {
-        await navigator.clipboard.writeText(bibtex.textContent.trim());
-        copyButton.textContent = "Copied";
-        window.setTimeout(() => {
-          copyButton.textContent = "Copy BibTeX";
-        }, 1500);
-      } catch {
-        copyButton.textContent = "Select and copy below";
-      }
-    });
   })();
 </script>

@@ -206,8 +206,8 @@ Accepting or rejecting every agent edit can quickly overwhelm the user. To make 
 - **One suggestion per phrase.** One phrase should not have many different diffs. To change text that already has a suggestion, the agent must revise the existing suggestion and add a comment to the same thread, for continuity ([Figure 6](#figure-6), step 6).
 
 <figure id="figure-6" class="stepper" style="width: min(70rem, calc(100vw - 3rem));">
-  <img src="{{ '/assets/blog/docwriter/suggestions-1.svg' | relative_url }}" data-base="{{ '/assets/blog/docwriter/suggestions-' | relative_url }}" alt="DocWriter with agent suggestions. Use the Next button to step through how the user reviews them.">
-  <div class="stepper-bar">
+  <img src="{{ '/assets/blog/docwriter/suggestions-1.svg' | relative_url }}" data-base="{{ '/assets/blog/docwriter/suggestions-' | relative_url }}" width="1468" height="640" alt="DocWriter step 1 of 6: The user types on line 4 (the purple &quot;You&quot; flag) while the agent works.">
+  <div class="stepper-bar" role="group" aria-label="Step controls">
     <button type="button" class="stepper-prev" aria-label="Previous step" disabled>&larr;</button>
     <div class="stepper-dots"></div>
     <button type="button" class="stepper-next" aria-label="Next step">&rarr;</button>
@@ -217,18 +217,23 @@ Accepting or rejecting every agent edit can quickly overwhelm the user. To make 
 </figure>
 
 <style>
+#figure-6 img { width: 100%; height: auto; aspect-ratio: 1468 / 640; }
 #figure-6 .stepper-bar { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.9rem auto 0.4rem; }
 #figure-6 .stepper-dots { display: flex; gap: 0.35rem; }
-#figure-6 .stepper-bar button { width: 2rem; height: 2rem; padding: 0; font: 500 0.875rem/1 var(--body, sans-serif); border: 1px solid #d0d5dd; border-radius: 50%; background: #fff; color: #344054; cursor: pointer; }
+#figure-6 .stepper-bar button { width: 2rem; height: 2rem; padding: 0; font: 500 0.875rem/1 var(--body, sans-serif); border: 1px solid #d0d5dd; border-radius: 50%; background: #fff; color: #344054; cursor: pointer; touch-action: manipulation; }
+#figure-6 .stepper-bar button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 #figure-6 .stepper-bar button[aria-current="step"] { background: #101828; border-color: #101828; color: #fff; }
 #figure-6 .stepper-bar button:disabled { opacity: 0.35; cursor: default; }
 #figure-6 .stepper-text { max-width: 40rem; min-height: 3.3em; margin: 0 auto 1.25rem !important; font-size: 0.875rem; line-height: 1.65; text-align: center; color: #101828; }
+@media (max-width: 600px) {
+  #figure-6 .stepper-text { min-height: 5.2em; }
+}
 </style>
 
 <script>
 document.querySelectorAll("figure.stepper").forEach(function (fig) {
   var steps = [
-    "The user types on line 4 (the purple &quot;You&quot; flag) while the agent works.",
+    'The user types on line 4 (the purple "You" flag) while the agent works.',
     "The agent's edits appear as suggestions, with deleted text struck through. The orange numbers match each suggestion to its thread.",
     "The user clicks the suggestion on line 2. DocWriter shows the new text in green, with Accept and Reject buttons.",
     "The user accepts the suggestion on line 2.",
@@ -247,7 +252,8 @@ document.querySelectorAll("figure.stepper").forEach(function (fig) {
   });
   function show() {
     img.src = img.dataset.base + k + ".svg";
-    text.innerHTML = steps[k - 1];
+    img.alt = "DocWriter step " + k + " of " + n + ": " + steps[k - 1];
+    text.textContent = steps[k - 1];
     dots.querySelectorAll("button").forEach(function (d, i) {
       if (i === k - 1) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
     });
