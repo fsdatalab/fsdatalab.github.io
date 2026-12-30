@@ -60,6 +60,7 @@ plugins:
   - jekyll-seo-tag
 
 exclude:
+  - AGENTS.md
   - Gemfile
   - Gemfile.lock
   - README.md
