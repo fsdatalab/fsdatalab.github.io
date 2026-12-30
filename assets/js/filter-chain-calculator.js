@@ -1152,7 +1152,8 @@
       ghost.style.left = rect.left + 'px';
       ghost.style.top = rect.top + 'px';
       ghost.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(ghost);
+      // Keep the ghost inside the playground so the .prose .pg styles still apply.
+      el.appendChild(ghost);
       return ghost;
     }
 

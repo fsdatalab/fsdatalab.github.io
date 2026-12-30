@@ -1081,7 +1081,7 @@ button, summary, [role="button"] { touch-action: manipulation; }
 
 /* drag states */
 .prose .pg .is-ghost { opacity: 0.35; border-style: dashed; box-shadow: none; }
-.pg-drag-ghost {
+.prose .pg .pg-drag-ghost {
   position: fixed;
   z-index: 1000;
   pointer-events: none;
@@ -1089,8 +1089,6 @@ button, summary, [role="button"] { touch-action: manipulation; }
   list-style: none;
   opacity: 0.94;
   box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.34);
-  font-family: var(--body);
-  font-size: 0.8125rem;
 }
 
 /* library */
